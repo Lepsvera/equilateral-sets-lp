@@ -1,0 +1,453 @@
+lake build
+✔ [4214/4244] Built Equilateral.Atoms (10s)
+✔ [4443/4488] Built Equilateral.Basic (6.6s)
+✔ [4462/4490] Built Equilateral.LowerMasks (2.6s)
+✔ [4464/4490] Built Equilateral.WalshBasic (7.2s)
+✔ [4468/4490] Built Equilateral.WalshDistance (7.8s)
+✔ [4469/4490] Built Equilateral.LowerStage (5.8s)
+✔ [4472/4490] Built Equilateral.WalshSpectrum (2.2s)
+✔ [4473/4490] Built Equilateral.LowerBlocks (2.3s)
+✔ [4476/4490] Built Equilateral.LowerProfile (4.9s)
+✔ [4477/4490] Built Equilateral.LowerBudget (7.9s)
+✔ [4480/4494] Built Equilateral.LowerScalar (7.1s)
+✔ [4484/4494] Built Equilateral.LowerAlphabet (7.8s)
+✔ [4488/4496] Built Equilateral.LowerScales (7.3s)
+✔ [4490/4504] Built Equilateral.LowerWord (6.4s)
+✔ [4494/4536] Built Equilateral.LowerPrefix (7.6s)
+✔ [5850/5912] Built Equilateral.Dilation (7.6s)
+✔ [5859/5922] Built Equilateral.LowerDigits (1.5s)
+✔ [5861/5922] Built Equilateral.LowerMoments (1.3s)
+✔ [5862/5922] Built Equilateral.LowerKernel (10s)
+✔ [5868/5924] Built Equilateral.LowerScale (9.7s)
+✔ [5876/5930] Built Equilateral.LowerRates (6.3s)
+✔ [5887/5932] Built Equilateral.NegativeType (12s)
+✔ [5891/5934] Built Equilateral.LowerCover (12s)
+✔ [5895/5934] Built Equilateral.LowerWeight (14s)
+✔ [5899/5934] Built Equilateral.LowerDecode (10s)
+✔ [5902/5934] Built Equilateral.LowerEstimates (14s)
+✔ [5903/5934] Built Equilateral.LowerTail (13s)
+✔ [5904/5936] Built Equilateral.LowerAlloc (39s)
+✔ [5908/5936] Built Equilateral.LowerDistant (17s)
+✔ [5909/5936] Built Equilateral.LowerLookup (15s)
+✔ [5910/5936] Built Equilateral.LowerRadii (15s)
+✔ [5911/5942] Built Equilateral.LowerAdvance (26s)
+✔ [5919/5942] Built Equilateral.LowerCore (61s)
+✔ [5920/5942] Built Equilateral.LowerContacts (16s)
+✔ [5921/5942] Built Equilateral.LowerReset (17s)
+✔ [5930/5948] Built Equilateral.LowerMain (56s)
+✔ [5936/5948] Built Equilateral.LowerHealthy (31s)
+✔ [5940/5952] Built Equilateral.LowerMainEnergy (112s)
+✔ [5942/5956] Built Equilateral.LowerRemote (31s)
+✔ [5946/5956] Built Equilateral.LowerNeighbors (16s)
+✔ [5952/5980] Built Equilateral.LowerFace (12s)
+✔ [6279/6315] Built Equilateral.LowerProjection (10s)
+✔ [6290/6319] Built Equilateral.Field (17s)
+✔ [6297/6323] Built Equilateral.LowerAddress (11s)
+✔ [6305/6327] Built Equilateral.LowerPhysical (15s)
+✔ [6309/6331] Built Equilateral.LowerGauss (10s)
+✔ [6317/6333] Built Equilateral.LowerLines (11s)
+✔ [6322/6333] Built Equilateral.LowerBundles (10s)
+✔ [6327/6333] Built Equilateral.LowerPlanes (17s)
+✔ [6329/6333] Built Equilateral.LowerJoint (25s)
+✔ [6331/6335] Built Equilateral.LowerSuite (13s)
+✔ [7404/7493] Built Equilateral.BinarySize (11s)
+✔ [7408/7493] Built Equilateral.LowerFast (18s)
+✔ [7411/7493] Built Equilateral.WalshCompletion (17s)
+✔ [7412/7493] Built Equilateral.Counting (9.4s)
+✔ [7413/7493] Built Equilateral.LowerPack (7.9s)
+✔ [7414/7493] Built Equilateral.WalshTransform (15s)
+✔ [7415/7493] Built Equilateral.WalshMarker (11s)
+✔ [7416/7493] Built Equilateral.LowerFields (10s)
+✔ [7425/7493] Built Equilateral.HigherProfile (10s)
+✔ [7427/7493] Built FixedPointTheorems.convex_homeos (3.4s)
+✔ [7429/7493] Built Equilateral.LowerEdges (11s)
+✔ [7431/7493] Built FixedPointTheorems.cubical_sperner_prep (5.3s)
+✔ [7432/7493] Built Equilateral.BasisCode (7.9s)
+✔ [7433/7493] Built Equilateral.LowerAssemble (8.6s)
+✔ [7434/7493] Built Equilateral.LowerPayload (11s)
+✔ [7435/7493] Built Equilateral.WalshEnergy (8.0s)
+✔ [7440/7493] Built Equilateral.LowerNormalize (14s)
+✔ [7443/7493] Built Equilateral.LowerEdgeFace (19s)
+✔ [7444/7493] Built Equilateral.LowerEdgeBounds (11s)
+✔ [7447/7493] Built FixedPointTheorems.cubical_sperner (4.8s)
+✔ [7448/7493] Built Equilateral.Lift (9.4s)
+✔ [7449/7493] Built Equilateral.LowerBranch (6.9s)
+✔ [7453/7493] Built Equilateral.HigherCoreData (12s)
+✔ [7455/7499] Built Equilateral.LowerSparse (17s)
+✔ [7457/7499] Built FixedPointTheorems.apply_cubical_sperner (6.9s)
+✔ [7458/7499] Built Equilateral.Records (26s)
+✔ [7459/7503] Built Equilateral.LowerRead (14s)
+✔ [7462/7503] Built Equilateral.LowerFrequency (11s)
+✔ [7466/7509] Built Equilateral.LowerDense (14s)
+✔ [7470/7509] Built FixedPointTheorems.brouwer (2.9s)
+✔ [7471/7509] Built Equilateral.LowerGuard (10s)
+✔ [7475/7513] Built Equilateral.LowerChart (18s)
+✔ [7478/7517] Built Equilateral.LowerChannels (13s)
+✔ [7483/7517] Built Equilateral.Miranda (13s)
+✔ [7486/7521] Built Equilateral.LowerProjectedChart (17s)
+✔ [7491/7537] Built Equilateral.LowerPulse (30s)
+✔ [7497/7537] Built Equilateral.LowerEquations (29s)
+✔ [7499/7537] Built Equilateral.LowerCount (13s)
+✔ [7504/7537] Built Equilateral.LowerSupplement (14s)
+✔ [7509/7537] Built Equilateral.LowerSolve (13s)
+✔ [7511/7543] Built Equilateral.LowerFamily (9.4s)
+✔ [7517/7647] Built Equilateral.LowerConstruction (27s)
+✔ [7537/7655] Built Equilateral.HigherIsolation (11s)
+✔ [7538/7655] Built Equilateral.HigherGate (10s)
+✔ [7539/7655] Built Equilateral.Rational (7.3s)
+✔ [7540/7655] Built Equilateral.Metric (7.9s)
+✔ [7541/7655] Built Equilateral.UpperMoment (12s)
+✔ [7552/7678] Built Equilateral.UpperRank (18s)
+✔ [7555/7678] Built Equilateral.HigherGeometric (9.3s)
+✔ [7558/7678] Built Equilateral.CharacterTables (13s)
+✔ [7561/7678] Built Equilateral.Intervals (18s)
+✔ [7562/7678] Built Equilateral.HigherTestSpace (15s)
+✔ [7563/7678] Built Equilateral.HigherFamily (18s)
+✔ [7564/7678] Built Equilateral.HigherDigits (16s)
+✔ [7565/7678] Built Equilateral.Sets (13s)
+✔ [7566/7678] Built Equilateral.Elementary (10s)
+✔ [7575/7678] Built Equilateral.UpperForms (7.6s)
+✔ [7580/7678] Built Equilateral.UpperInterpolation (9.1s)
+✔ [7582/7678] Built Equilateral.UpperSign (20s)
+✔ [7583/7678] Built Equilateral.HigherDipole (12s)
+✔ [7584/7678] Built Equilateral.HigherGram (16s)
+✔ [7585/7678] Built Equilateral.HigherTests (16s)
+✔ [7586/7678] Built Equilateral.UpperConstraints (11s)
+✔ [7587/7678] Built Equilateral.HigherTaylor (22s)
+✔ [7594/7678] Built Equilateral.UpperMesh (9.8s)
+✔ [7596/7678] Built Equilateral.HigherBlock (2.0s)
+✔ [7597/7678] Built Equilateral.HigherProjection (1.6s)
+✔ [7598/7678] Built Equilateral.HigherPhase (1.9s)
+✔ [7599/7678] Built Equilateral.HigherPackets (2.6s)
+✔ [7604/7678] Built Equilateral.UpperEstimate (1.3s)
+✔ [7606/7678] Built Equilateral.HigherAverage (1.7s)
+✔ [7607/7678] Built Equilateral.HigherCount (1.5s)
+✔ [7608/7678] Built Equilateral.HigherIsolateSize (6.8s)
+✔ [7609/7678] Built Equilateral.HigherIsolateRows (10s)
+✔ [7610/7678] Built Equilateral.HigherDecay (9.2s)
+✔ [7611/7678] Built Equilateral.HigherProduct (11s)
+✔ [7618/7678] Built Equilateral.UpperBound (37s)
+✔ [7620/7678] Built Equilateral.HigherDiagonal (7.8s)
+✔ [7621/7678] Built Equilateral.HigherIsolate (1.8s)
+✔ [7622/7678] Built Equilateral.HigherContact (7.6s)
+✔ [7623/7678] Built Equilateral.HigherInteger (17s)
+✔ [7624/7678] Built Equilateral.HigherPlane (23s)
+✔ [7630/7678] Built Equilateral.Extremal (11s)
+✔ [7632/7678] Built Equilateral.HigherBound (15s)
+✔ [7633/7678] Built Equilateral.HigherScales (31s)
+✔ [7634/7678] Built Equilateral.HigherPhysical (20s)
+✔ [7638/7678] Built Equilateral.HigherHistogram (22s)
+✔ [7639/7678] Built Equilateral.HigherRows (14s)
+✔ [7640/7678] Built Equilateral.HigherCore (25s)
+✔ [7644/7678] Built Equilateral.HigherMask (24s)
+✔ [7645/7678] Built Equilateral.HigherSolve (11s)
+✔ [7648/7678] Built Equilateral.HigherSelector (6.7s)
+✔ [7650/7678] Built Equilateral.HigherSelectorCost (1.6s)
+✔ [7651/7678] Built Equilateral.HigherTransform (5.8s)
+✔ [7654/7678] Built Equilateral.HigherLine (39s)
+✔ [7655/7678] Built Equilateral.HigherMerge (13s)
+✔ [7658/7678] Built Equilateral.HigherAux (31s)
+✔ [7659/7678] Built Equilateral.HigherStage (15s)
+✔ [7662/7678] Built Equilateral.HigherChannels (21s)
+✔ [7664/7678] Built Equilateral.HigherPackage (32s)
+✔ [7666/7678] Built Equilateral.Higher (13s)
+✔ [7668/7678] Built Equilateral.Construction (37s)
+✔ [7670/7678] Built Equilateral.Results (17s)
+✔ [7672/7678] Built Equilateral.Paper (21s)
+✔ [7674/7678] Built Equilateral.Asymptotic (34s)
+✔ [7676/7678] Built Equilateral (23s)
+Build completed successfully (7678 jobs).
+lake env lean scripts/Audit.lean
+Checked 4380 declarations (3176 theorems) in 157 modules.
+'brouwer_fixed_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.miranda_rect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.CharacterTables.example_configuration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.interval_pair' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.interval_distance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Lower.scalar_profiles' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Higher.StageRows.uniform_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Higher.Isolation.Room.separate_of_failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Upper.logarithmic_mesh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.construct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.construct_rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.simplex_metric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.cube' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.number_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Upper.logarithmic_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.logarithmic_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.superlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.linear_growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.rational_maximum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.exact_two_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.exact_infty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Higher.Packet.profile_zero_integer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Higher.odd_dilates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.Higher.four_site_example' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.logarithmic_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.linear_theta' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.ratio_tendsto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.rational_superlinear' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.construct_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.construct_rational_coordinates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Equilateral.growth_law' depends on axioms: [propext, Classical.choice, Quot.sound]
+LEAN_NUM_THREADS=1 lake env leanchecker -v Equilateral FixedPointTheorems
+replaying FixedPointTheorems.cubical_sperner
+replaying FixedPointTheorems.apply_cubical_sperner
+replaying FixedPointTheorems.convex_homeos
+replaying FixedPointTheorems.cubical_sperner_prep
+replaying FixedPointTheorems.brouwer
+replaying Equilateral.LowerAlphabet
+replaying Equilateral.Counting
+replaying Equilateral.HigherInteger
+replaying Equilateral.BasisCode
+replaying Equilateral.LowerPrefix
+replaying Equilateral.HigherFamily
+replaying Equilateral.HigherRows
+replaying Equilateral.LowerProfile
+replaying Equilateral.UpperInterpolation
+replaying Equilateral.LowerBudget
+replaying Equilateral.HigherBlock
+replaying Equilateral.HigherGeometric
+replaying Equilateral.LowerDecode
+replaying Equilateral.Lift
+replaying Equilateral.LowerScale
+replaying Equilateral.HigherAverage
+replaying Equilateral.Metric
+replaying Equilateral.LowerRadii
+replaying Equilateral.HigherSolve
+replaying Equilateral.Construction
+replaying Equilateral.UpperRank
+replaying Equilateral.LowerFace
+replaying Equilateral.Elementary
+replaying Equilateral.HigherTestSpace
+replaying Equilateral.CharacterTables
+replaying Equilateral.HigherPhysical
+replaying Equilateral.WalshCompletion
+replaying Equilateral.HigherIsolate
+replaying Equilateral.HigherPackage
+replaying Equilateral.HigherChannels
+replaying Equilateral.HigherProduct
+replaying Equilateral.LowerMoments
+replaying Equilateral.UpperForms
+replaying Equilateral.HigherBound
+replaying Equilateral.HigherTaylor
+replaying Equilateral.LowerPlanes
+replaying Equilateral.WalshSpectrum
+replaying Equilateral.HigherIsolateSize
+replaying Equilateral.LowerAddress
+replaying Equilateral.LowerEdgeFace
+replaying Equilateral.HigherSelector
+replaying Equilateral.LowerFrequency
+replaying Equilateral.HigherHistogram
+replaying Equilateral.HigherGram
+replaying Equilateral.UpperBound
+replaying Equilateral.LowerEquations
+replaying Equilateral.LowerMasks
+replaying Equilateral.LowerPack
+replaying Equilateral.LowerScales
+replaying Equilateral.LowerChart
+replaying Equilateral.Field
+replaying Equilateral.Intervals
+replaying Equilateral.LowerConstruction
+replaying Equilateral.LowerCount
+replaying Equilateral.LowerPulse
+replaying Equilateral.Paper
+replaying Equilateral.UpperEstimate
+replaying Equilateral.UpperConstraints
+replaying Equilateral.Higher
+replaying Equilateral.HigherProjection
+replaying Equilateral.LowerNormalize
+replaying Equilateral.UpperMesh
+replaying Equilateral.LowerScalar
+replaying Equilateral.LowerEdges
+replaying Equilateral.HigherDigits
+replaying Equilateral.LowerSupplement
+replaying Equilateral.LowerStage
+replaying Equilateral.HigherContact
+replaying Equilateral.Extremal
+replaying Equilateral.WalshEnergy
+replaying Equilateral.HigherTransform
+replaying Equilateral.Asymptotic
+replaying Equilateral.LowerEdgeBounds
+replaying Equilateral.HigherTests
+replaying Equilateral.Basic
+replaying Equilateral.HigherIsolation
+replaying Equilateral.HigherMerge
+replaying Equilateral.LowerRates
+replaying Equilateral.HigherPlane
+replaying Equilateral.LowerCore
+replaying Equilateral.LowerGauss
+replaying Equilateral.LowerContacts
+replaying Equilateral.LowerBranch
+replaying Equilateral.LowerFast
+replaying Equilateral.NegativeType
+replaying Equilateral.LowerSparse
+replaying Equilateral.LowerSuite
+replaying Equilateral.UpperSign
+replaying Equilateral.LowerHealthy
+replaying Equilateral.Atoms
+replaying Equilateral.HigherMask
+replaying Equilateral.LowerProjectedChart
+replaying Equilateral.HigherPackets
+replaying Equilateral.LowerEstimates
+replaying Equilateral.LowerFields
+replaying Equilateral.LowerLines
+replaying Equilateral.HigherPhase
+replaying Equilateral.HigherCoreData
+replaying Equilateral.HigherLine
+replaying Equilateral.LowerRead
+replaying Equilateral.LowerAssemble
+replaying Equilateral.LowerMainEnergy
+replaying Equilateral.LowerBundles
+replaying Equilateral.LowerRemote
+replaying Equilateral.HigherCore
+replaying Equilateral.Results
+replaying Equilateral.HigherGate
+replaying Equilateral.LowerTail
+replaying Equilateral.Dilation
+replaying Equilateral.WalshBasic
+replaying Equilateral.LowerSolve
+replaying Equilateral.LowerDense
+replaying Equilateral.LowerReset
+replaying Equilateral.LowerFamily
+replaying Equilateral.Records
+replaying Equilateral.LowerKernel
+replaying Equilateral.LowerPayload
+replaying Equilateral.WalshTransform
+replaying Equilateral.LowerJoint
+replaying Equilateral.LowerDigits
+replaying Equilateral.LowerDistant
+replaying Equilateral.LowerChannels
+replaying Equilateral.LowerPhysical
+replaying Equilateral.LowerBlocks
+replaying Equilateral.HigherIsolateRows
+replaying Equilateral.LowerCover
+replaying Equilateral.Sets
+replaying Equilateral.LowerWeight
+replaying Equilateral.LowerAlloc
+replaying Equilateral.HigherSelectorCost
+replaying Equilateral.LowerAdvance
+replaying Equilateral.LowerLookup
+replaying Equilateral.Rational
+replaying Equilateral.HigherDecay
+replaying Equilateral.HigherScales
+replaying Equilateral.LowerNeighbors
+replaying Equilateral.HigherDipole
+replaying Equilateral.WalshDistance
+replaying Equilateral.UpperMoment
+replaying Equilateral.HigherDiagonal
+replaying Equilateral.LowerMain
+replaying Equilateral.Miranda
+replaying Equilateral.HigherStage
+replaying Equilateral.HigherProfile
+replaying Equilateral.LowerProjection
+replaying Equilateral.LowerGuard
+replaying Equilateral.LowerWord
+replaying Equilateral.HigherCount
+replaying Equilateral.WalshMarker
+replaying Equilateral.BinarySize
+replaying Equilateral.HigherAux
+replaying Equilateral
+sh scripts/check-export.sh
+✔ [3/6] Built ExportAll (4.0s)
+✔ [5/6] Built ExportAll:c.o (617ms)
+✔ [6/6] Built «equilateral-export»:exe (2.9s)
+Build completed successfully (6 jobs).
+Exporting 4380 declarations from 157 modules and their dependencies.
+
+Lean kernel replay from the export
+Lean default kernel accepts the solution
+
+leanchecker-paranoid replay from the export
+Lean default kernel accepts the solution
+
+Nanoda with the three standard axioms permitted
+theorem Equilateral.construct_coordinates :
+  forall {p : Real} {k : Nat},
+  LE.le (OfNat.ofNat 1) p → LT.lt (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) p → LT.lt p
+      (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (OfNat.ofNat 2)) →
+  Exists
+    (fun (c : Real) =>
+    And (LT.lt (OfNat.ofNat 0) c)
+      (Exists
+        (fun (n₀ : Nat) =>
+        forall (n : Nat),
+        LE.le n₀ n → Exists
+          (fun (S : Finset (Fin n → Real)) =>
+          And
+            (LE.le (HMul.hMul (HMul.hMul c (Nat.cast n)) (Real.log (Nat.cast n))) (Nat.cast (Finset.card S)))
+            (forall (x : Fin n → Real),
+            Membership.mem S x → (forall (y : Fin n → Real),
+            Membership.mem S y → Ne x y → Eq
+              (Finset.sum Finset.univ (fun (j : Fin n) => HPow.hPow (abs (HSub.hSub (x j) (y j))) p))
+              (OfNat.ofNat 1))))))) :=
+  _
+
+theorem Equilateral.growth_law :
+  Exists
+    (fun (E : ENNReal → Nat → Nat) =>
+    And
+      (forall (q : ENNReal),
+      LE.le (OfNat.ofNat 1) q → (forall (n : Nat),
+      And
+        (Exists
+          (fun (S : Set (PiLp q (fun (a._@._internal._hyg.0 : Fin n) => Real))) =>
+          And (Set.Finite S)
+            (And (Eq (Set.ncard S) (E q n))
+              (forall (x : PiLp q (fun (a._@._internal._hyg.0 : Fin n) => Real)),
+              Membership.mem S x → (forall (y : PiLp q (fun (a._@._internal._hyg.0 : Fin n) => Real)),
+              Membership.mem S y → Ne x y → Eq (Dist.dist x y) (OfNat.ofNat 1))))))
+        (forall (S : Set (PiLp q (fun (a._@._internal._hyg.0 : Fin n) => Real))) (D : Real),
+        LT.lt (OfNat.ofNat 0) D → (forall (x : PiLp q (fun (a._@._internal._hyg.0 : Fin n) => Real)),
+          Membership.mem S x → (forall (y : PiLp q (fun (a._@._internal._hyg.0 : Fin n) => Real)),
+          Membership.mem S y → Ne x y → Eq (Dist.dist x y) D)) →
+        And (Set.Finite S) (LE.le (Set.ncard S) (E q n)))))
+      (And
+        (forall (p : Real) (k : Nat),
+        LE.le (OfNat.ofNat 1) p → LT.lt (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) p → LT.lt p
+            (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (OfNat.ofNat 2)) →
+        Exists
+          (fun (c : Real) =>
+          Exists
+            (fun (C : Real) =>
+            And (LT.lt (OfNat.ofNat 0) c)
+              (And (LT.lt (OfNat.ofNat 0) C)
+                (Exists
+                  (fun (n₀ : Nat) =>
+                  forall (n : Nat),
+                  LE.le n₀ n → And
+                    (LE.le (HMul.hMul (HMul.hMul c (Nat.cast n)) (Real.log (Nat.cast n)))
+                      (Nat.cast (E (ENNReal.ofReal p) n)))
+                    (LE.le (Nat.cast (E (ENNReal.ofReal p) n))
+                      (HMul.hMul (HMul.hMul C (Nat.cast n)) (Real.log (Nat.cast n))))))))))
+        (And
+          (forall (p : Real) (k : Nat),
+          LE.le (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (OfNat.ofNat 2)) p → LE.le p
+              (HAdd.hAdd (HMul.hMul (OfNat.ofNat 4) (Nat.cast k)) (OfNat.ofNat 4)) →
+          (forall (n : Nat),
+          And (LE.le (HAdd.hAdd n (OfNat.ofNat 1)) (E (ENNReal.ofReal p) n))
+            (LE.le (E (ENNReal.ofReal p) n)
+              (HAdd.hAdd (HMul.hMul (HAdd.hAdd (HMul.hMul (OfNat.ofNat 2) k) (OfNat.ofNat 1)) n)
+                (OfNat.ofNat 1)))))
+          (And
+            (forall (p : Real),
+            LE.le (OfNat.ofNat 2) p → LE.le p (OfNat.ofNat 4) → (forall (n : Nat),
+            Eq (E (ENNReal.ofReal p) n) (HAdd.hAdd n (OfNat.ofNat 1))))
+            (forall (n : Nat), Eq (E Top.top n) (HPow.hPow (OfNat.ofNat 2) n)))))) :=
+  _
+
+axiom propext {a b : Sort 0} : Iff a b → Eq a b
+
+axiom Classical.choice.{u} {α : Sort u} : Nonempty α → α
+
+axiom Quot.sound.{u} {α : Sort u} {r : α → α → Sort 0} {a b : α} :
+  r a b → Eq (Quot.mk r a) (Quot.mk r b)
+
+Checked 63144 declarations with no errors
+
+Lean4Lean replay from the export
+[anonymous]:thmDecl IntermediateField.algHomAdjoinIntegralEquiv_symm_apply_gen: lean4lean took 44495
+checked 60931 declarations
+
+All export checks passed.

@@ -1,0 +1,3310 @@
+% Standalone manuscript. Compile with latexmk -pdf.
+\documentclass[11pt,letterpaper,twoside]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,mathtools}
+\usepackage{newtxtext,newtxmath}
+\usepackage[letterpaper,textwidth=6.05in,textheight=8.68in,
+            hcentering,top=1.15in,headheight=15pt,headsep=17pt]{geometry}
+\usepackage{microtype,booktabs,array,enumitem,fancyhdr,xcolor}
+\usepackage{titlesec}
+\definecolor{ink}{HTML}{132B40}
+\definecolor{link}{HTML}{12505C}
+\usepackage[colorlinks,linkcolor=link,citecolor=link,urlcolor=link,
+            bookmarksnumbered,bookmarksopen,bookmarksopenlevel=1,
+            bookmarksdepth=2,pdfdisplaydoctitle,
+            pdftitle={The growth of equilateral sets in finite-dimensional lp spaces}]{hyperref}
+\usepackage{bookmark}
+\usepackage[nameinlink,noabbrev,capitalise]{cleveref}
+\crefformat{equation}{#2\textup{(#1)}#3}
+\crefmultiformat{equation}{#2\textup{(#1)}#3}{ and~#2\textup{(#1)}#3}%
+  {, #2\textup{(#1)}#3}{ and~#2\textup{(#1)}#3}
+\crefrangeformat{equation}{#3\textup{(#1)}#4--#5\textup{(#2)}#6}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[LO]{\small\color{ink}\nouppercase{\leftmark}}
+\fancyhead[RE]{\small\color{ink}\textsc{Equilateral sets in finite-dimensional \(\ell_p\) spaces}}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\enspace #1}{}}
+\renewcommand{\headrulewidth}{0.3pt}
+\titleformat{\section}{\large\bfseries\color{ink}}{\thesection}{.7em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{ink}}{\thesubsection}{.65em}{}
+\setlist{nosep,leftmargin=*,topsep=.35em}
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{2}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[2]
+\setlength{\emergencystretch}{1.2em}
+\raggedbottom
+\clubpenalty=6000
+\widowpenalty=6000
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\dd}{\mathop{}\!\mathrm d}
+\newcommand{\dil}{\mathcal D}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\bits}{\operatorname{bits}}
+\newcommand{\K}{\mathbb K}
+\newcommand{\im}{\operatorname{im}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\e}{\mathbf e}
+\newcommand{\tagsp}{\mathcal T}
+\newcommand{\pairs}{\mathcal K}
+\newcommand{\rd}{\mathcal R}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\freq}{\mathcal F}
+\newcommand{\DD}{\mathbb D}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\mA}{A^\sharp}
+\newcommand{\mB}{B^\sharp}
+\newcommand{\good}{\mathcal G}
+\newcommand{\irr}{\mathcal I}
+\newcommand{\test}{\mathcal J}
+\newcommand{\wa}[1]{\widehat{#1}}
+
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+  {\LARGE\bfseries\color{ink} The growth of equilateral sets\\[3pt]
+   in finite-dimensional \(\boldsymbol{\ell_p}\) spaces\par}
+\end{center}
+\medskip
+\begin{list}{}{\setlength{\leftmargin}{1.65em}\setlength{\rightmargin}{1.65em}}
+\item\small
+\textbf{Abstract.}
+How many points in \(\R^n\) can be at mutual distance one?
+For the \(\ell_p\) norm we construct at least \(c_p n\log n\) such points
+in every sufficiently large dimension whenever \(1\le p<2\) or
+\(4k<p<4k+2\) for a positive integer \(k\).
+At \(p=1\) the coordinates can be rational.
+Combined with known upper bounds, this gives the order of growth for every
+fixed \(p\). The construction places many families of translates in the
+same coordinates. A Walsh expansion reduces equal distances to
+orthogonality for a bilinear form on signed measures. Separated scales
+and moment cancellation produce the orthogonal rows, while a finite-field
+construction controls which rows can meet. We give proofs of the
+matching upper bounds as well. Both sides of the growth law have been
+formalized in Lean.
+\end{list}
+
+\section{The growth law}\label{sec:results}
+
+A set in a normed space is \emph{equilateral} if all distances between
+distinct points have the same positive value. By rescaling we may take
+that value to be one. For \(n\ge1\), write \(e_p(n)\) for the largest size
+of an equilateral set in \(\ell_p^n\), the space \(\R^n\) with its usual
+\(p\)-norm. The simplest construction for finite \(p\) has \(n+1\)
+points. The question here is how large the ratio \(e_p(n)/n\) can be.
+
+\begin{theorem}[Logarithmic lower bound]\label{thm:log}
+Fix \(1\le p<\infty\) and suppose that \(4k<p<4k+2\) for some
+integer \(k\ge0\). There are \(c_p>0\) and \(n_p\) such that
+each \(n\ge n_p\) admits a set \(A\subset\R^n\) with
+\[
+  |A|\ge c_p n\log n,\qquad
+  \sum_{\nu=1}^n |x_\nu-y_\nu|^p=1
+  \quad(x,y\in A,\ x\ne y).
+\]
+For \(p=1\) we may require \(A\subset\Q^n\).
+\end{theorem}
+
+The endpoints in the following consequence are significant. For example,
+the growth at \(p=4\) is linear, while every fixed \(p\) strictly between
+\(4\) and \(6\) gives a logarithmic gain.
+
+\begin{corollary}\label{cor:growth}
+For fixed finite \(p\ge1\), the asymptotic orders are
+\[
+ e_p(n)=
+ \begin{cases}
+  \Theta_p(n\log n), & 4k<p<4k+2,\\
+  \Theta_p(n),       & 4k+2\le p\le4k+4,
+ \end{cases}
+ \qquad k=0,1,2,\ldots.
+\]
+On the closed intervals \(n+1\le e_p(n)\le(2k+1)n+1\). In
+particular \(e_p(n)=n+1\) for \(2\le p\le4\). Also
+\(e_\infty(n)=2^n\).
+\end{corollary}
+
+\begin{proof}
+Alon and Pudl\'ak~\cite[Theorem~1.3]{AP} give the required upper bound
+at \(p=1\). For \(p>1\), Ge, Xu and Zhou~\cite[Theorems~1.2 and~1.3]{GXZ}
+give \(e_p(n)\le(2k+1)n+1\) on \([4k+2,4k+4]\) and
+\(e_p(n)\le C_p n\log(2n)\) on \((4k,4k+2)\).
+For completeness, \cref{sec:upper} proves both bounds in the
+notation of this paper. To see the linear lower bound, take the coordinate unit vectors and
+\((-t,\ldots,-t)\), where
+\((1+t)^p+(n-1)t^p=2\). Such a \(t\in(0,1]\) exists by continuity.
+Every pair has distance \(2^{1/p}\).
+For the maximum norm, the vertices of the unit cube give \(2^n\) points.
+Conversely, the range of each coordinate on a unit-equilateral set lies in
+an interval of length one. Bisect these intervals, assigning each midpoint
+to just one half. Each of the resulting \(2^n\) boxes has diameter at most
+\(1/2\), so contains at most one point.
+\end{proof}
+
+\subsection{Context and a guide to the proof}
+
+Kusner asked whether the maximum in every dimension was \(n+1\)
+for \(1<p<\infty\) and \(2n\) for \(p=1\)
+\cite[Conjectures~1.1 and~1.2]{AP}.
+Swanepoel~\cite{Swanepoel} constructed larger sets for \(1<p<2\).
+Chalmers~\cite{Chalmers} found \(58\) points in \(\ell_5^{56}\), and
+Xiong~\cite{Xiong} obtained counterexamples for every finite \(p>4\).
+At \(p=1\), Chalmers and Ziegler~\cite{CZ} proved a lower bound of order
+\(n\sqrt{\log\log n}\) along a sequence of dimensions.
+
+Exceeding \(n+1\) and obtaining an unbounded ratio are different
+problems. Throughout \([6,8]\), for example, counterexamples to
+\(n+1\) coexist with a linear upper bound. By \cref{thm:log},
+\(e_p(n)/n\to\infty\) in every logarithmic range. In particular,
+\(e_1(n)>2n\) in every sufficiently large dimension, even with
+rational coordinates.
+
+Why does the answer alternate? The upper bounds in \cref{sec:upper}
+turn on the sign of a quadratic form on measures with prescribed
+vanishing moments. Increasing the exponent by two and imposing one
+more moment reverses this sign. In the closed ranges the sign yields
+a linear bound by a dimension count. In the open ranges that obstruction
+disappears, and we use the same form to build large examples.
+
+The counting problem suggests the following design. Start with a family of
+translates of a single table. To get a factor \(h\) more points per coordinate,
+we want to superimpose \(h\) families without disturbing their distances.
+In the Walsh expansion a shared frequency contributes one mixed pairing.
+Its vanishing allows two families to use the same frequency. Suppose for
+a moment that we have \(h\) mutually orthogonal rows \(v_i\) of unit energy,
+indexed by a binary space \(I\) of size \(h\). For every \(g\in I^*\) form
+\[
+  w_g=h^{-1/2}\sum_{i\in I}(-1)^{g(i)}\epsilon_i v_i ,
+  \qquad \epsilon_i\in\{-1,1\}.
+\]
+The pairing of \(w_g\) with \(w_{g'}\) equals
+\(h^{-1}\sum_i(-1)^{(g+g')(i)}=\ind{g=g'}\).
+This calculation still works if the form is indefinite. It is the reason
+that both ranges of exponents admit a common framework. We call
+\(i\) a \emph{stage} and \(g\) a \emph{marker}. Many groups of
+translates may carry the same marker. The role of the field
+construction is to ensure that groups with the same marker never
+meet at a nonzero frequency.
+
+There are two constraints on this idea. Each row must arise from actual
+real coordinates, and the initial frequency data must fit in
+\(O_p(h)\) bits. The second constraint is what ultimately permits
+\(h\) to have order \(\log n\). We first develop the common distance and
+counting arguments. We then construct the rows in two ways. Below two we
+cancel the mass away from zero and a signed moment of order \(p-1\).
+Above four a product of scalar tables cancels several moments at once.
+In both cases we control the remaining small mixed pairings by moving
+atoms at the appropriate scales.
+
+The two constructions can be read independently after
+\cref{sec:distance,sec:lift}. A first reading can skip from
+\cref{prop:profile} to \cref{sec:chart} to see how a collection of
+rows produces points. In the higher range the corresponding interface
+is the list of energy conditions in \cref{sec:aux}.
+
+Throughout, \(p\) is fixed. All vector spaces called binary are finite
+dimensional over \(\F\). For such a space \(V\) we put
+\(\bits V=\dim_{\F} V=\log_2|V|\).
+We use \(\log\) for the natural logarithm. All implicit constants
+may depend on \(p\).
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{.96\linewidth}{@{\extracolsep{\fill}}l l r@{}}
+\toprule
+\textbf{Reading guide} & \textbf{Sections} & \textbf{Page}\\
+\midrule
+Shared frequencies, field lift and counting &
+ \hyperref[sec:distance]{\ref*{sec:distance}--\ref*{sec:lift}} & \pageref{sec:distance}\\
+Construction for \(1\le p<2\), including rational points &
+ \hyperref[sec:profile]{\ref*{sec:profile}--\ref*{sec:lowcount}} & \pageref{sec:profile}\\
+Construction for \(4k<p<4k+2\), \(k\ge1\) &
+ \hyperref[sec:core]{\ref*{sec:core}--\ref*{sec:highcount}} & \pageref{sec:core}\\
+Upper bounds by moment constraints and a trace estimate &
+ \ref{sec:upper} & \pageref{sec:upper}\\
+Formal statements in Lean and index of notation &
+ \ref{sec:lean}, \ref{sec:index} & \pageref{sec:lean}--\pageref{sec:index}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\clearpage
+\section{From translated tables to equal distances}\label{sec:distance}
+
+Fix \(1\le p<\infty\). Write \(\mathcal A\) for the real vector space of finitely supported
+signed measures on \(\R\). Let \(\delta_x\) be unit mass at \(x\).
+We shall use three operations on \(\mathcal A\),
+\[
+ D_x=\delta_x-\delta_0,\qquad
+ \dil_a\delta_x=\delta_{ax},\qquad
+ Q_p(\delta_x,\delta_y)=-|x-y|^p,
+\]
+extending the last two maps linearly and bilinearly, respectively.
+We use \(Q_p\) also on tuples, by summing the pairings in corresponding
+components. Call \(Q_p(v,v)\) the \emph{energy} of \(v\). This terminology
+imposes no sign condition. Two identities we will use repeatedly are
+\begin{align}
+ Q_p(\dil_a\mu,\dil_a\nu)&=|a|^p Q_p(\mu,\nu),\label{eq:hom}\\
+ Q_p(D_x,D_y)&=|x|^p+|y|^p-|x-y|^p.\label{eq:anchor}
+\end{align}
+In particular \(D_0=0\), and half the energy of \(D_x-D_y\) is
+\(|x-y|^p\). The choice of the origin is useful because a zero entry of
+a scalar table now contributes the zero vector.
+
+\subsection{The distance identity}
+
+Use \(F\) for a binary \emph{frequency space} and \(F^*\) for its
+physical labels. Write \(\chi_f(u)=(-1)^{u(f)}\) for \(u\in F^*\).
+For a scalar table \(P\colon F^*\to\R\), its row at \(f\) is
+\begin{equation}\label{eq:row}
+ \mu_P(f)=\frac1{|F|}\sum_{u\in F^*}\chi_f(u)D_{P(u)}.
+\end{equation}
+We often use several tables \(P_c\), calling each component a
+\emph{channel}. Write \(\mu(f)=(\mu_{P_c}(f))_c\).
+A group of points will consist of the translates indexed by \(u\in F^*\).
+Different groups use different linear maps into the same frequency space.
+
+\begin{lemma}[Shared frequencies]\label{lem:distance}
+For each group \(a\) let \(J_a\colon F\to V\) be a binary linear
+injection. Give \((a,u)\) the coordinates
+\begin{equation}\label{eq:physical}
+ |V|^{-1/p}P_c(z\circ J_a+u),\qquad c\ \text{a channel},\ z\in V^*.
+\end{equation}
+Put \(d(f)=Q_p(\mu(f),\mu(f))\) for \(f\ne0\) and \(d(0)=0\).
+The \(p\)-th power of the distance between \((a,u)\) and \((b,v)\) is
+\begin{equation}\label{eq:distance}
+ \sum_{f\in F}d(f)-
+ \sum_{\substack{f,f'\ne0\\J_af=J_bf'}}
+      \chi_f(u)\chi_{f'}(v) Q_p(\mu(f),\mu(f')) .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The sum of a nontrivial character is zero, as translating by a point
+where its value is \(-1\) changes the sign of the sum. This proves
+both Walsh inversion and the averaging identity
+\[
+  D_{P_c(u)}=\sum_f\chi_f(u)\mu_{P_c}(f),\qquad
+  \E_{z\in V^*}\chi_f(z\circ J_a)\chi_{f'}(z\circ J_b)
+    =\ind{J_af=J_bf'}.
+\]
+The factor \(|V|^{-1/p}\) in \cref{eq:physical} makes the distance
+power the average over \(z\) of half the energy of the difference of
+the unscaled anchored tuples. Injectivity leaves just the diagonal in
+each self-pairing. The mixed term retains only shared frequencies,
+and its \((0,0)\) term cancels the diagonal at zero.
+\end{proof}
+
+Suppose the mixed pairing vanishes at every nonzero shared frequency
+between distinct groups. Within a group, injectivity forces \(f=f'\).
+Thus the two distance powers become
+\begin{equation}\label{eq:spectrum}
+ \sum_{f\in F}d(f)(1-\chi_f(u-v))\quad(a=b),
+ \qquad
+ \sum_{f\in F}d(f)\quad(a\ne b).
+\end{equation}
+We call \(d\) a \emph{spectrum} realized by these coordinates.
+The entries can be negative, and distinct point labels may still
+coincide. The convention \(d(0)=0\) applies to the initial tables.
+The operations below can produce a nonzero entry at zero, which
+affects distances between groups only.
+
+\begin{lemma}[Three operations on spectra]\label{lem:operations}
+The following operations are available.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Concatenating coordinate lists adds their spectra. Multiplying
+all coordinates by \(w^{1/p}\), for \(w\ge0\), multiplies the spectrum by \(w\).
+\item Given a linear map \(i\colon F\to H\), a realization on \(F\)
+gives one on \(H\), with the same number of coordinates, for the spectrum
+\(h\mapsto\sum_{i(f)=h}d(f)\).
+\item In \cref{eq:physical} each channel can replace \(V\) by its
+own space \(V_c\), \(J_a\) by \(\pi_cJ_a\) and the normalizing factor
+by \(|V_c|^{-1/p}\). This preserves distances if all \(\pi_cJ_a\)
+are injective and
+\[
+ \pi_cJ_af=\pi_cJ_bf'\quad\Longrightarrow\quad J_af=J_bf'
+\]
+whenever \(f,f'\ne0\) and both rows of channel \(c\) are nonzero.
+Here \(\pi_c\colon V\to V_c\) is linear.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+The first claim follows by summing distance powers. For the second,
+use the realization at \(u\circ i\) for \(u\in H^*\).
+For the third, apply \cref{lem:distance} to one channel at a time.
+A newly shared pair has a zero row in that channel and contributes
+nothing. All the original shared pairs remain.
+\end{proof}
+
+Part (iii) is essential when cancellation occurs only after summing
+over channels. In particular, preserving just the sum of the diagonal
+entries would give no information about unwanted mixed terms.
+
+\subsection{Completing a spectrum}
+
+\begin{lemma}[Repair and restriction]\label{lem:repair}
+Let \(k\ge1\) groups realize \cref{eq:spectrum}. Suppose \(d(f)\le e(f)\)
+everywhere, with strict inequality at most \(b\) times. At most \(2kb\)
+extra coordinates suffice to realize \(e\). In particular, for \(T>0\),
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \(e\equiv T\) gives \(k|F|\) points with distance power \(|F|T\).
+\item If \(F_0<F\) is a proper linear subspace and
+\(e=T\ind{f\notin F_0}\), one can retain \(k|F_0|\) points with
+distance power \((|F|-|F_0|)T\).
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Take a binary space \(B\) whose order is the smallest power of two at
+least \(k\), and choose distinct \(b_a\in B\). For a deficit
+\(w=e(f)-d(f)>0\) at \(f\), append the coordinates
+\begin{equation}\label{eq:repair}
+ \left(\frac{2w}{|B|}\right)^{1/p}
+       \frac{\chi_f(u)\chi_{b_a}(z)}{2},\qquad z\in B^* .
+\end{equation}
+For different groups the signs disagree at half the labels, giving
+distance power \(w\). Within one group the signs disagree everywhere
+or nowhere, giving \(w(1-\chi_f(u-v))\). This also works at zero.
+Since \(|B|<2k\), this proves the cost bound.
+
+When \(e\) is constant, sum the difference character over all of \(F\).
+For (ii), keep one extension to \(F\) of each linear functional on
+\(F_0\) in every group. For different retained labels in a group the
+difference character sums to zero over \(F\) and over \(F_0\), hence
+also over the complement. The stated powers follow from \cref{eq:spectrum}.
+Their positivity ensures all the points are distinct.
+\end{proof}
+
+\subsection{An example with a single deficit}\label{sec:example}
+
+Let \(F=V\) be a binary field of order \(q\ge4\). Use one group
+for each \(a\in F^\times\) and one channel for each \(c\in F^\times\),
+with
+\[
+              J_a f=af,\qquad P_c(u)=\chi_c(u).
+\]
+Every group uses every frequency. Yet at \(f\ne0\) the only nonzero
+component of the row is the one in channel \(f\). Indeed
+\[
+ D_{\chi_c(u)}=\tfrac12(D_1+D_{-1})+
+                   \tfrac12\chi_c(u)(D_1-D_{-1}).
+\]
+When \(a\ne b\) and \(af=bf'\ne0\), we have \(f\ne f'\).
+The two rows are therefore supported in different channels and
+their pairing vanishes. At every nonzero frequency the energy is
+\(T=Q_p(\tfrac12(D_1-D_{-1}),\tfrac12(D_1-D_{-1}))=2^{p-1}\).
+
+Within a group the distance power for distinct labels is \(qT\).
+Between groups it is only \((q-1)T\). The entire discrepancy is
+the missing value \(T\) at zero. In \cref{eq:repair} take \(B=F\),
+\(b_a=a\), \(f=0\) and \(w=T\). This adds \(q\) coordinates, constant
+on each group, and gives \(q(q-1)\) equilateral points in
+\(q(q-1)+q=q^2\) dimensions.
+
+Here a separate channel for each frequency consumed the whole gain
+from sharing. In the constructions to come, many orthogonal rows
+will occupy the same channels. We will also project each channel
+as in \cref{lem:operations}(iii) to reduce its coordinate cost.
+
+\subsection{A simultaneous zero lemma}
+
+We will prescribe many pairings at once. We use the following form
+of the Poincar\'e--Miranda theorem, including the case where some face
+inequalities are equalities.
+
+\begin{lemma}\label{lem:box}
+Let \(B=\prod_{i\in I}[-a_i,a_i]\) with \(I\) finite and \(a_i>0\).
+If \(H\colon B\to\R^I\) is continuous and \(sH_i(x)\ge0\)
+whenever \(x_i=sa_i\), \(s=\pm1\), then \(H\) has a zero in \(B\).
+\end{lemma}
+\begin{proof}
+Project \(x-H(x)\) back into \(B\) by clipping each coordinate to
+its interval. Brouwer's fixed point theorem gives a fixed point.
+In an interior coordinate this forces \(H_i(x)=0\). At the upper end
+it forces \(H_i(x)\le0\), and the face condition gives the reverse
+inequality. The lower end is identical with signs reversed.
+\end{proof}
+
+\section{Sharing coordinates by a finite-field construction}\label{sec:lift}
+
+We now describe the maps \(J_a\). Their purpose is to turn a desired
+rule for two frequencies to meet into a necessary condition for equality
+of their images. The rule can depend on a \emph{marker} \(g\), one of
+\(h\) possible indices. Many groups may have the same marker, but
+groups with the same marker will have disjoint nonzero images. The
+distinction between groups and markers is what makes the count work.
+
+\subsection{Recording an affine change of variables}\label{sec:aligned}
+
+Split the frequency into \((x,z)\in X\oplus Z\). For each marker \(g\)
+let \(y_g\) be an affine isomorphism from \(X\) to a common binary
+space of the same dimension. We call \(y_g(x)\) the \emph{aligned word}.
+We may designate \(d\) of its bits as a word \(b\), writing
+\(y_g(x)=(y',b)\). Let \(t_g\colon Z\to\F^d\) be affine.
+Our aim is to retain \(t_g(z)\) whenever \(b=0\). All statements with
+\(d=0\) mean that only the aligned word is needed.
+
+\begin{lemma}[Field lift]\label{lem:field}
+Let \(\K\) be a field of order \(K\), a power of two, with
+\[
+  \log_2 K\ \ge\ \bits X+\bits Z+d^2 .
+\]
+There is a family of \(\kappa\) indexed binary linear injections
+\[
+ J_a\colon X\oplus Z\longrightarrow
+         \K^2\oplus Z,\qquad
+ \frac{hK^2}{8}\le\kappa|X|\le hK^2 .
+\]
+Each index \(a\) carries a marker \(g=g(a)\). The maps have the
+following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The last component is \(z\). The first component alone is
+injective for each fixed \(a\).
+\item At a nonzero image, the two field components alone determine
+\(y_g(x)\). If \(b=0\), they also determine \(t_g(z)\).
+\item Given \(g\) and \(z\) as well, the two field components of a
+nonzero image determine both \(x\) and \(a\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first encode the aligned word into an affine message of
+\(D=\bits X+d^2\) bits. For \(d=0\) this is just \(y_g(x)\).
+For \(d>0\), identify \(d\)-bit words with the field
+\(L=\mathbb F_{2^d}\), and fix a binary basis \(e_1,\ldots,e_d\)
+of \(L\). For each ordered binary basis \(U=(u_1,\ldots,u_d)\)
+choose the message
+\begin{equation}\label{eq:message}
+ m(x,z)=
+ \left(y',\, (u_j^2+b u_j)_{j=1}^d,\,
+              t_g(z)+\sum_{j=1}^d e_j u_j\right).
+\end{equation}
+The middle entries determine \(b\). Indeed, they span the image of the
+binary linear map \(T_b(u)=u^2+bu\). If \(T_b,T_{b'}\) had the same
+image with \(b\ne b'\), that image would contain
+\((b-b')u\) for every \(u\). This would make both maps surjective,
+whereas a nonzero parameter belongs to the kernel of its own map.
+Thus we recover the aligned word. If \(b=0\), taking square roots
+recovers the basis and hence the additional word \(t_g(z)\).
+
+If \(g,z\) are given, the message always determines \(U\). For
+\(b\ne0\), two bases with identical middle entries have
+\(u_j-u'_j=c_jb\) with \(c_j\in\F\), because \(\ker T_b=\{0,b\}\).
+Comparing the last entries gives \(\sum_j c_j e_j=0\), so all \(c_j=0\).
+This explains the last field element in \cref{eq:message}.
+
+Write \(m=m_{\rm lin}+m_0\) as a linear map plus a constant. Regard
+\(\K\), as a vector space, as the direct sum of the \(D\) message bits,
+a copy of \(Z\), and a padding space \(P\). For each \(r\in Z\oplus P\)
+and \(s\in\K^\times\), put
+\begin{equation}\label{eq:lift}
+ \begin{aligned}
+  A&=(m_{\rm lin}(x,z),z,0), & C&=(m_0,r),\\
+  J_a(x,z)&=\bigl(sA,\,s(A^2+CA),\,z\bigr),
+       & a&=(g,U,r,s).
+ \end{aligned}
+\end{equation}
+In characteristic two squaring is linear over \(\F\). At a fixed
+index \(a\), the first component gives \(A\), hence \(z,m\), and
+then \(x\) by the invertibility of \(y_g\). This proves (i). In
+particular the first component of a nonzero image does not vanish.
+Dividing the second by the first recovers \(A+C\), whose first \(D\)
+bits give the message even if we discard the last component \(z\)
+of the output. This proves (ii). Given \(g,z\), we can now recover
+\(x,U\), recompute \(A\), and read off \(s\) and \(r\). This gives (iii).
+
+There are \(2^{d^2}\rho_d\) choices of basis, where
+\(\rho_d=\prod_{j=1}^d(1-2^{-j})\). This follows by choosing each
+successive vector outside the span of its predecessors. The product
+is at least \(1/4\), since the factors after the first have product
+at least \(1-\sum_{j\ge2}2^{-j}=1/2\). For \(d=0\) there is one
+empty basis. We have \(|Z||P|=K/2^D\), and consequently
+\[
+ \kappa=h\,2^{d^2}\rho_d\,|Z||P|(K-1),
+ \qquad \kappa |X|=h K^2\rho_d(1-1/K).
+\]
+This proves the bounds.
+\end{proof}
+
+In particular, the number of available point labels is comparable to
+\(h K^2|Z|\). Keeping a bounded number of channels would already give
+the desired gain. In the constructions the number of channels grows,
+so we will discard part of \(z\) separately in each channel.
+Property (i) keeps the projected maps injective. The task in applying
+\cref{lem:operations}(iii) is to recover the discarded bits from
+the aligned word, the retained bits and the knowledge that the row
+is nonzero.
+
+\subsection{Two character sums}\label{sec:sums}
+
+We record the computations used to build scalar tables. If
+\(M\colon Y\to X\) is binary linear, \(a\in X\) and \(b\in Y^*\),
+then
+\begin{equation}\label{eq:linear-sum}
+ \sum_{\alpha\in X^*,\,y\in Y}(-1)^{\alpha(My+a)+b(y)}
+  = |X|\sum_{My=a}(-1)^{b(y)}.
+\end{equation}
+This is orthogonality in \(\alpha\). When \(M\) is invertible the
+answer is \(|X|(-1)^{b(M^{-1}a)}\). One pair of bits gives the
+particular identity \(\sum_{u,v}(-1)^{uv+au+bv}=2(-1)^{ab}\).
+
+For a binary field \(L\) we identify \(L^*\) with \(L\) using the
+pairing \((x,y)\mapsto\Tr(xy)\), where \(\Tr\colon L\to\F\)
+is the field trace. Indeed for \(|L|=2^d\) the polynomial
+\(\Tr(x)=\sum_{r=0}^{d-1}x^{2^r}\) is nonzero and has degree less
+than \(|L|\). Multiplication by any nonzero element permutes \(L\).
+The same identification works with any fixed nonzero binary functional
+in place of \(\Tr\). The trace has the additional property
+\(\Tr(x^2)=\Tr(x)\). In particular, on a punctured line of slope
+\(s\in L\), for \(e\in\F\) we have
+\begin{equation}\label{eq:line}
+ \sum_{t\in L^\times}(-1)^{\Tr(At+Bst+est^2)}
+    = |L|\ind{A+sB+e\sqrt{s}=0}-1.
+\end{equation}
+Here \(\sqrt{s}\) is unique since squaring permutes \(L\).
+Use \(\Tr(st^2)=\Tr(\sqrt{s}\,t)\) and subtract the term at zero.
+
+\subsection{Filling all dimensions}
+
+Here and below a bound on the number of coordinates permits appending
+zeros. This simple observation lets us separate the analytic problem
+of finding rows from the arithmetic of the available dimensions.
+
+\begin{lemma}[Counting]\label{lem:count}
+Fix positive integers \(A,C\) and an integer \(B\ge2\). Suppose
+that for every sufficiently large integer \(r\), with \(h=B^r\), there is an
+integer \(1\le N_h\le 2^{Ah}\) with the following property. For every
+integer \(j\ge0\) there are at least \(4^jN_h h/C\) equilateral points in
+dimension \(4^jN_h\). Then \(e_p(n)\ge c n\log n\) for all sufficiently
+large \(n\), with \(c>0\) depending only on \(A,B,C\).
+\end{lemma}
+\begin{proof}
+Take the largest \(h=B^r\) with \(Ah\le\lfloor\log_2 n\rfloor\).
+For large \(n\) this is admissible, and
+\(\lfloor\log_2 n\rfloor+1\le ABh\).
+Now take the largest \(j\ge0\) with \(4^jN_h\le n\), possible since
+\(N_h\le2^{Ah}\le n\). We have \(4^jN_h>n/4\).
+After padding we have more than
+\(n(\lfloor\log_2 n\rfloor+1)/(4ABC)\ge n\log n/(4ABC)\) points.
+\end{proof}
+
+The number \(j\) will count the extra bits allowed in \(\K\) after
+the minimum in \cref{lem:field} is reached. Each extra bit quadruples
+the dimension budget. The remaining work is to get \(h\) markers with
+an initial budget of only \(O_p(h)\) bits.
+
+
+\section{The row problem below two}\label{sec:profile}
+
+Assume \(1\le p<2\) until the end of \cref{sec:lowcount}. The main
+difficulty is a constraint on the coefficients of signed measures.
+In a real coordinate one can put a scalar \(x\). The corresponding
+contribution to a row is \(D_x\) with a prescribed sign. We cannot
+simply multiply \(D_x\) by a convenient real number. We will obtain
+integer multiplicities from character sums. By \cref{eq:hom}, a
+common gain \(g\) on every row in a channel has the same effect on
+its pairings as dilating every atom location by \(g^{2/p}\).
+To see exactly which operations are allowed, it helps to state the
+intermediate problem in full.
+
+\subsection{A precise target for the rows}
+
+For a binary space \(E\), let \(Z=\tagsp(E)=E\oplus E^*\) and set
+\[
+ q_E(t)=t_2(t_1),\qquad
+ [\beta,t]=\beta_2(t_1)+t_2(\beta_1),\qquad
+ \e(b)=(-1)^b\quad(b\in\F).
+\]
+The polar form \([\ ,\ ]\) identifies \(Z\) with its dual. The word
+\(\beta\in Z\) will be called a \emph{tag}. We use two ways of
+reading a scalar table \(P\colon Z\to\R\),
+\begin{equation}\label{eq:reads}
+ \rd_0(P,\beta)=\sum_{t\in Z}\e(q_E(t)+[\beta,t])D_{P(t)},
+ \qquad
+ \rd_1(P,\beta)=D_{P(\beta)} .
+\end{equation}
+The first is an unnormalized signed sum and the second a lookup.
+Translating \(t\) by \(\beta\) gives
+\(\sum_t\e(q_E(t)+[\beta,t])=|E|\e(q_E(\beta))\).
+We will use this identity for several choices of \(E\).
+
+A \emph{profile} consists of a binary stage space \(I\) of size \(h\),
+a tag space \(Z\) as above, a finite set \(\pairs\) of indices for
+pairs of bits, and a finite set of channels. Each stage \(i\in I\)
+has a set \(S_i\subseteq\pairs\). A channel \(c\) specifies
+\[
+ Z_c\subseteq\pairs,\qquad d_c\in I^*,\qquad
+ g_c>0,\qquad \ell_c\in\{0,1\},\qquad P_{c,i}\colon Z\to\R
+ \quad(i\in I).
+\]
+Here \(Z_c\) is a mask, unrelated to the linear structure of \(Z\).
+The row in channel \(c\) at stage \(i\) is
+\begin{equation}\label{eq:profile}
+ v_{i,c}(\beta)=
+   \e(d_c(i))\,g_c\,2^{|S_i\triangle Z_c|}
+              \rd_{\ell_c}(P_{c,i},\beta).
+\end{equation}
+Why this exponent? One free pair of bits with the sign \((-1)^{uv}\)
+gives a factor of two, up to sign, by \cref{eq:linear-sum}. The
+symmetric difference ensures that this sign splits into a stage sign
+and a channel sign. This will be needed when the stages are added.
+
+\begin{proposition}[Subquadratic profiles]\label{prop:profile}
+There exist a power of two \(B\ge2\) and an integer \(M\ge1\),
+depending only on \(p\), with the following property. For every integer \(J\ge1\) and
+\(h=B^J\) there is a profile with
+\begin{align}
+ \sum_c Q_p(v_{i,c}(\beta),v_{k,c}(\beta))
+   &=6\ind{i=k}\quad(\beta\in Z,\ i,k\in I),\label{eq:target}\\
+ |\pairs|&\le Mh,\qquad (\bits E)^2\le Mh .\label{eq:profilecost}
+\end{align}
+Each channel admits a binary linear map \(\pi_c\colon Z\to U_c\)
+injective on \(\{\beta:\exists i,\ v_{i,c}(\beta)\ne0\}\), with
+\begin{equation}\label{eq:tagcost}
+                 \sum_c |U_c|\le M|Z|.
+\end{equation}
+\end{proposition}
+
+The proof occupies \cref{sec:scales,sec:mainrows,sec:repairs}.
+We explain the idea first. At every tag the main signed sum will
+give a row close, in energy, to one atom at a stage-dependent radius.
+For \(i>k\), cancellation at the larger radius makes its interaction
+with the older row \(k\) small. Four atoms at the older radius can
+then change the sign of that interaction. We call this adjustable
+four-atom measure a \emph{contact}. A character sum selects the
+appropriate contact for a prescribed initial segment of the tag.
+
+An exceptional tag can corrupt this selection. The remedy is to give
+each failed test its own lookup channels. On the set where that test
+fails one word can be reconstructed, which pays for the extra channels
+in \cref{eq:tagcost}. We must also arrange that these repairs leave
+enough freedom to make every diagonal exactly six. This is why we
+work with signs on faces of a single box throughout.
+
+\subsection{Two estimates for the distance kernel}
+
+At \(p=1\) the geometry is particularly simple. Let \(I_x\) be the
+interval joining \(0\) and \(x\). By \cref{eq:anchor},
+\(Q_1(D_x,D_y)=2|I_x\cap I_y|\), where the bars denote length.
+The pairing is twice the inner product of the interval indicators,
+and \(|x-y|\) is the length of the symmetric difference of the intervals.
+
+For all \(0<p<2\), \(Q_p\) is positive semidefinite on mass-zero
+measures. Indeed
+\[
+ \mathfrak{c}_p=\int_0^\infty (1-\cos t)t^{-1-p}\,\dd t
+\]
+is finite and positive. Near zero use \(1-\cos t\le t^2/2\), and
+near infinity use \(1-\cos t\le2\). A change of variables gives the
+integral for \(\mathfrak{c}_p|x-y|^p\) with \(t\) replaced by \(t(x-y)\) in the
+cosine. For \(\mu=\sum_x c_x\delta_x\) of mass zero we get
+\begin{equation}\label{eq:negative}
+ \mathfrak{c}_p Q_p(\mu,\mu)=
+ \int_0^\infty\left|\sum_x c_x\exp(\mathrm i tx)\right|^2
+                    t^{-1-p}\,\dd t\ge0 .
+\end{equation}
+Here the finite combination of absolutely integrable differences is
+formed before separating the cosine terms. In particular,
+Cauchy--Schwarz and \cref{eq:anchor} give
+\begin{equation}\label{eq:weight}
+ \begin{gathered}
+ \wt(\mu)=\sum_{y\ne0}|c_y|\,|y|^{p/2},
+   \qquad \mu=\sum_{y\ne0} c_y D_y ,\\
+ |Q_p(\mu,\nu)|\le2\wt(\mu)\wt(\nu).
+ \end{gathered}
+\end{equation}
+For an upper bound on the weight one can always count repeated
+locations separately.
+
+Call a mass-zero measure \(\mu=\sum_{y\ne0}c_y D_y\) \emph{neutral}
+if
+\begin{equation}\label{eq:neutral}
+ \sum_{y\ne0}c_y=0,\qquad
+ \sum_{y\ne0}c_y\sgn(y)|y|^{p-1}=0 .
+\end{equation}
+The first condition concerns mass \emph{off} the origin. At \(p=1\)
+the two conditions say that the coefficients sum to zero on each
+open half-line.
+
+\begin{lemma}\label{lem:est}
+There is \(C=C_p\ge1\) with both of the following properties.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Suppose \(\mu\) is neutral, all its nonzero locations have
+absolute value at least \(\rho a\), with \(a>0\), \(\rho\ge2\), and
+\(\nu\) has mass zero with all locations in \([-a,a]\). Then
+\begin{equation}\label{eq:remote}
+ |Q_p(\mu,\nu)|\le C\rho^{p-2} a^{p/2}
+             \left(\sum_{y\ne0}|c_y|\right)\wt(\nu).
+\end{equation}
+\item For \(g>0\) and \(r,s\ge0\) put
+\begin{equation}\label{eq:fast}
+ F_g(r,s)=g^{-1}Q_p(D_r,D_{g^{2/p}s}).
+\end{equation}
+For \(g\ge16\), on the square \([1,4]^2\), both
+\(\sup|F_g|\) and its Lipschitz constant in the sum metric are at
+most \(C g^{1-2/p}\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \(|u|\le a,\ |y|\ge\rho a\), Taylor's theorem on
+\([1/2,3/2]\) gives
+\[
+ Q_p(D_u,D_y)=|u|^p+pu\sgn(y)|y|^{p-1}
+                  +O_p(|u|^2|y|^{p-2}).
+\]
+The first two terms cancel by \cref{eq:neutral}. The remainder is at
+most \(C\rho^{p-2}a^{p/2}|u|^{p/2}\), giving (i). For (ii) put
+\(z=g^{-2/p}\). We have
+\[
+ F_g(r,s)=g^{-1}r^p+g\bigl(s^p-(s-zr)^p\bigr).
+\]
+The two arguments in parentheses belong to \([1/2,4]\), where
+\(x^p\) has bounded first and second derivatives. The difference
+and both its first partial derivatives are \(O_p(z)\). Finally
+\(g^{-1}\le g^{1-2/p}\) since \(p\ge1\). At \(p=1\) the remainder in (i) vanishes identically.
+\end{proof}
+
+
+\section{Scales, digits and scalar tables}\label{sec:scales}
+
+For the proof of \cref{prop:profile}, we order the stages by their
+base-\(B\) expansions. At level \(j\) we will treat all pairs whose
+highest differing digit is \(j\). Two costs constrain the choice of
+scales. A new letter of the tag has to encode the entire prefix of
+earlier letters. At the same time the square of the total tag length
+must be \(O_p(h)\). We meet both constraints by growing the successive
+letter lengths like \(A^j\) and the corresponding blocks of stages
+like \(A^{2j}\).
+
+\subsection{A uniform choice of parameters}
+
+Fix \(C\) from \cref{lem:est} and put
+\begin{equation}\label{eq:eps}
+ d_*=4-2^p,\qquad
+ \delta=(d_*/8)^{2/p},\qquad
+ \eps=\frac{d_*}{4\cdot10^6}.
+\end{equation}
+In particular \(0<\delta\le1\), \(0<\eps\le10^{-6}\).
+Fix an odd positive integer \(F\) with \(F(2/p-1)\ge6\).
+This exponent will be used in the lookup channels.
+
+First choose integers \(L,V\) such that for all integers \(r\ge8\)
+we can take a nonnegative integer \(m\) and \(R\in(0,1]\) satisfying
+\begin{equation}\label{eq:reset}
+ (m+1)r^4<r^L,\qquad
+ (2m+1)R^{p-1}=1,\qquad
+ r^{-V}\le R,\qquad R^{p/2}\le r^{-L-4}.
+\end{equation}
+At \(p=1\), take \(L=6,V=20,m=0,R=r^{-20}\). For \(1<p<2\)
+choose a positive integer \(U\) with
+\(Up/(2(p-1))\ge U+10\), possible since \(p<2\).
+Take \(L=U+6,\ V\ge(U+1)/(p-1)\), \(m=r^U\) and
+\(R=(2m+1)^{-1/(p-1)}\). The inequalities follow from
+\(r^U\le2m+1\le r^{U+1}\).
+
+Choose a power of two \(A>2(L+1)\), write \(B=A^2=2^b\), and fix
+positive integers \(G,N\) with
+\begin{equation}\label{eq:parameters}
+ \begin{gathered}
+ G\ge L+6,\qquad G\ge2V+1,\qquad G(2-p)\ge L+3,\\
+ N=K_0+10b,\qquad
+ 2^{K_0}\ge\max\{128C,\delta^{-1},\eps^{-2}\}.
+ \end{gathered}
+\end{equation}
+These choices finish the part that depends on \(p\) alone.
+
+Fix \(J\ge1\). The stage space \(I=(\F^b)^J\) has size \(h=B^J\).
+Identify each digit with an integer in \(\{0,\ldots,B-1\}\) by binary
+expansion. Write \(i=(i_0,\ldots,i_{J-1})\), least significant digit
+first. For \(i\ne k\) let \(j(i,k)\) be the largest position at which
+the digits differ. At each position \(0\le j<J\) define
+\begin{equation}\label{eq:levels}
+ \begin{aligned}
+ t_j&=NA^j,& r_j&=2^{t_j},& q_j&=r_j^L,\\
+ d_j&=GN(2B^j-A^j),& g_j&=Gt_j,& \sigma_j&=2^{2g_j},\\
+ b_j&=B^{j+1},& \xi_j&=b_j^{-1},& \tau_j&=r_j^{-1}.
+ \end{aligned}
+\end{equation}
+Use \cref{eq:reset} at \(r=r_j\) to obtain \(m_j,R_j\). The stage
+exponents, gains and radii are
+\begin{equation}\label{eq:gains}
+ n_i=\sum_j d_j i_j,\qquad H_i=2^{2n_i},\qquad a_i=H_i^{2/p}.
+\end{equation}
+Thus \(H_i=a_i^{p/2}\) is precisely the weight of \(D_{a_i}\).
+
+\begin{lemma}[Scale bounds]\label{lem:scale}
+For \(i>k\), \(j=j(i,k)\), we have \(H_i/H_k\ge\sigma_j\)
+and \(a_i/a_k\ge\sigma_j\). With
+\(H_{i,>v}=2^{2\sum_{\ell>v}d_\ell i_\ell}\) we also have
+\begin{equation}\label{eq:truncated}
+  H_{i,>v}/H_{k,>v}\ge(H_i/H_k)^{1/2}\qquad(v<j).
+\end{equation}
+Set
+\[
+ N_j=\prod_{\ell<j}(q_\ell r_\ell)^2,\qquad
+ \rho_j=\delta\sigma_j\prod_{\ell\le j} R_\ell .
+\]
+At every level we have
+\begin{align}
+ &b_j,N_j\le r_j,\qquad \tau_j\le\eps^2\xi_j^{10},\qquad
+ 2^{g_j}\ge16,\qquad \rho_j\ge2,\label{eq:scale1}\\
+ &128q_jr_j^2 R_j^{p/2}\le\tau_j,\qquad
+ \frac{128Cq_jr_j^4}{\sigma_j}\le\tau_j,\qquad
+ 128Cq_jr_j\rho_j^{p-2}\le\tau_j.\label{eq:scale2}
+\end{align}
+Finally
+\begin{equation}\label{eq:bitbound}
+ \left(\sum_j(L+1)t_j\right)^2\le N^2 h,\qquad
+ \sum_j (B-1)d_j\le 2GNh .
+\end{equation}
+\end{lemma}
+\begin{proof}
+We have \(d_0=g_0\) and \(d_{j+1}\ge Bd_j+g_{j+1}\) since
+\(B\ge2A\). Induction gives
+\(d_j\ge g_j+\sum_{\ell<j}(B-1)d_\ell\).
+The digit at \(j\) therefore guarantees \(n_i-n_k\ge g_j\),
+whatever the lower digits. This proves the first assertions since
+\(2/p\ge1\). Swapping the digits through \(v<j\) between \(i,k\)
+preserves their order. Writing \(n_i-n_k\) as the difference of
+the high parts plus the difference of the low parts, the swap
+negates just the latter. Hence the high difference is at least
+half the total, proving \cref{eq:truncated}.
+
+For the remaining inequalities note that
+\(2(L+1)\sum_{\ell<j}t_\ell\le t_j\) and
+\(t_j\ge K_0+10b(j+1)\). These give \(N_j\le r_j\) and the
+first three bounds in \cref{eq:scale1}. Also
+\(\sum_{\ell\le j}t_\ell\le2t_j\) and \(\delta\ge r_j^{-1}\),
+so \(\rho_j\ge r_j^{2G-2V-1}\ge r_j^G\).
+By \cref{eq:reset,eq:parameters} the three expressions on the left
+in \cref{eq:scale2} are at most
+\[
+ 128r_j^{-2},\qquad
+ 128C r_j^{L+4-2G},\qquad 128C r_j^{L+1-G(2-p)} .
+\]
+Each is at most \(r_j^{-1}\). Summing the geometric progressions
+in \cref{eq:levels} gives \cref{eq:bitbound}, using \(A^{2J}=h\).
+\end{proof}
+
+We will repeatedly use two summability bounds. For any fixed \(i\)
+there are at most \(b_j\) other stages at level \(j\), so
+\begin{equation}\label{eq:sumxi}
+ \sum_{k\ne i}\xi_{j(i,k)}^2\le\sum_j \xi_j\le1,\qquad
+ \sum_{j\ge v}\tau_j\le\eps^2\xi_v^9 .
+\end{equation}
+The second follows by taking out \(\xi_v^9\) and summing the remaining
+\(\xi_j\).
+
+\subsection{A letter that writes differences of atoms}\label{sec:letter}
+
+A letter of the tag at level \(j\) belongs to
+\(\mathbb F_{q_j}^2\times\mathbb F_{r_j}^2\). For the moment suppress
+the subscript \(j\). On a field plane use the weight
+\[
+ w_{(a,b)}(u,v)=\e\bigl(\Tr(uv+bu+av)\bigr).
+\]
+Thus we store a dual word as \((a,b)\) with \(b\) multiplying the
+first physical coordinate. The weight of a letter is the product of
+the weights on its two planes. On a punctured line \((u,su)\)
+of the first plane the sum is \(q\ind{b+sa+\sqrt{s}=0}-1\)
+by \cref{eq:line}. Call the indicated equality a \emph{hit}.
+For a fixed \((a,b)\) at most two slopes hit, since each satisfies
+\(a^2s^2+s+b^2=0\).
+
+Reserve \(r^3\) slots of multiplicity one and \(r^3\) slots of
+multiplicity \(m\). Give each slot as many private first-plane
+slopes as its multiplicity. This is possible with a slope to spare
+by \cref{eq:reset}. A slot of multiplicity zero is allowed. To write a
+pair of real numbers \((x,y)\) in one slot, use its punctured lines
+in the first plane. Above a point on these lines put \(x\) at the
+origin of the second plane, and \(y\) at the nonzero points on its
+horizontal axis. Put zero at all unused locations. Different slots
+never use the same location. In particular the zero letter remains
+available for a previous value.
+
+For a frequency letter \(((a,b),(a',b'))\), the contribution of
+a slot of multiplicity \(d\) to the signed sum is
+\begin{equation}\label{eq:slot}
+ \alpha(D_x+\lambda D_y),\quad
+ \alpha=q\,\#\{\text{hits in the slot}\}-d,\qquad
+ \lambda=r\ind{b'=0}-1 .
+\end{equation}
+In particular \(|\alpha|\le3q,\ |\lambda|\le r\).
+The letter \emph{passes} if no reserved slope hits and \(b'\ne0\).
+In that case \cref{eq:slot} equals \(d(D_y-D_x)\).
+To reverse its sign at passing letters we interchange \(x,y\).
+We make no such sign assertion about a letter that fails. There
+exists a passing letter, for one can take \((a,b)=(0,\sqrt{s_0})\)
+with \(s_0\) unused and \(b'=1\).
+
+Let \(E=\prod_j(\mathbb F_{q_j}\oplus\mathbb F_{r_j})\), so the whole
+word space is \(Z=\tagsp(E)\) by the trace identification. We have
+\((\bits E)^2\le N^2 h\). For each failing letter, choose once and
+for all one test it fails, called its \emph{name}. A named class may
+be a proper subset of the hit set. In a class with a named first-plane
+slope \(s\) we can discard the word \(b\) and recover it as
+\(sa+\sqrt s\). In the other class we can discard \(b'=0\).
+These operations define linear projections \(\pi_{j,e}\) of the entire
+word, indexed by the failure name \(e\) at level \(j\). Their output
+spaces satisfy
+\begin{equation}\label{eq:failcost}
+ \sum_e |\im\pi_{j,e}|
+ \le |Z|\left(\frac{(m_j+1)r_j^3}{q_j}+\frac1{r_j}\right)
+ \le 2|Z|/r_j .
+\end{equation}
+Each projection is injective on its named class. We will charge only
+for these output spaces when adding channels on failed tests.
+
+\subsection{Prefixes and histories}\label{sec:history}
+
+Write \(W_\beta(t)=\e(q_E(t)+[\beta,t])\), the product of the
+letter weights. Choose a fixed passing filler in each frequency
+letter. Denote by \(C_j\beta\) the first \(j\) letters of \(\beta\)
+followed by the fixed fillers. Let \(L_j\beta\) retain the prefix
+through the last failure before \(j\), padding the rest with fillers.
+If there was no such failure, \(L_j\beta=C_0\beta\). We call
+\(L_j\beta\) the history. A history may contain passing letters
+before a failure. It is only the final run of passing letters that
+we erase. Prefix lengths range from 0 to \(J\), with \(C_J=\id\).
+We have \(C_m C_n=C_m\) for \(m\le n\), and
+\(C_j L_j=L_j=L_j L_j\).
+
+Use \(\mathcal P_j\) for physical words zero from position \(j\)
+onwards. There are \(N_j\) such words, using the same product definition at
+\(j=J\), and also \(N_j\) possible
+frequency prefixes of length \(j\). Orthogonality gives
+\begin{equation}\label{eq:prefix}
+ \sum_{t\in\mathcal P_j} W_\beta(t)W_\eta(t)
+                 =N_j\ind{C_j\beta=C_j\eta}.
+\end{equation}
+The quadratic signs cancel, leaving an ordinary character on the
+prefix. This identity will turn many simultaneous scalar assignments
+into just one prescribed term at a passing letter.
+
+
+\section{Cancelling pairings between stages}\label{sec:mainrows}
+
+We build the main channel of the profile. In this channel the row
+at stage \(i\) will be \(H_i^{-1}M_i(\beta)\) with
+\(M_i=\rd_0(f_i,\cdot)\). Its table \(f_i\) is built by extending
+prefixes one letter at a time. Start with \(f_i(0)=a_i\). Write
+\[
+ M_i^j(\beta)=\sum_{t\in\mathcal P_j} W_\beta(t)D_{f_i(t)},
+ \qquad M_i^0=D_{a_i},\qquad M_i=M_i^J.
+\]
+To extend a prefix of length \(j\), retain its previous value at the
+zero letter and use the slots of \cref{sec:letter} at all other
+letters. A slot specifies a fixed set of slopes for the new letter.
+It can be reused at different physical prefixes because these specify
+disjoint sets of entries. We assign a separate slot to each moment
+correction and reuse the same two slots at every prefix for a given
+pairing correction.
+
+\subsection{Cancelling two moments at once}
+
+Consider the operator
+\[
+ K_j=m_j\dil_{-R_j}-(m_j+1)\dil_{R_j}.
+\]
+On the two quantities in \cref{eq:neutral} it acts by the respective
+multipliers \(-1\) and \(-(2m_j+1)R_j^{p-1}=-1\). Thus
+\(\mu+K_j\mu\) is neutral for every anchored \(\mu\).
+A difficulty with repeating this operation is that we would also be
+contracting the contacts intended for older stages. To prevent this
+we apply \(K_j\) only to the difference from a reference row,
+\[
+ U_i^0=0,\qquad U_i^j(\beta)=M_i^j(C_{j-1}\beta)\quad(j\ge1).
+\]
+At a passing letter we want the row before adding new contacts to be
+\begin{equation}\label{eq:resetrow}
+ P_i^j=M_i^j+K_j(M_i^j-U_i^j).
+\end{equation}
+
+Here is a scalar implementation. For every \(t\in\mathcal P_j\)
+with \(y=f_i(t)\), place the ordered pairs
+\[
+ (R_jy,-R_jy)\ \text{with multiplicity }m_j,\qquad
+ (R_jy,0)\ \text{with multiplicity }1
+\]
+at prefix \(t\). Their contribution at a passing letter, before
+multiplication by \(W_\beta(t)\), is \(K_jD_y\).
+For \(j>0\) place additional copies at the prefix obtained from \(t\)
+by setting its last letter to zero. Orient each copy by the negative
+of the weight of the erased physical letter at the fixed passing
+filler. In other words, keep the indicated order for sign \(+1\)
+and reverse it for sign \(-1\). The prefix weight times this sign
+is \(-W_{C_{j-1}\beta}(t)\), by the product formula for \(W\).
+Summing gives exactly \cref{eq:resetrow}. We assign separate slots
+even to copies placed at the same prefix.
+
+\subsection{Selecting a contact by its prefix}
+
+For \(a>0\) and \(x\in[-1,1]\) let
+\begin{equation}\label{eq:contact}
+ \begin{aligned}
+ u(x)&=\delta+(1-\delta)(1+x)/2,\\
+ V(a,x)&=D_{au(x)}+D_{-au(x)}-D_{au(-x)}-D_{-au(-x)}.
+ \end{aligned}
+\end{equation}
+This measure is neutral and odd in \(x\). It has weight at most
+\(4a^{p/2}\), with every nonzero location of absolute value in
+\([\delta a,a]\). Its pairing with a single atom changes sign
+by a definite amount. In fact \cref{eq:anchor,eq:weight,eq:eps} give
+\begin{equation}\label{eq:contact-end}
+ Q_p(V(1,1),D_1)\ge4-2^p-4\delta^{p/2}
+     =d_*/2\ge1000\eps .
+\end{equation}
+
+For every \(i>k\) at level \(j=j(i,k)\) introduce one real parameter
+\(x_{ik,\lambda}\in[-1,1]\) for each possible history
+\(\lambda=L_j\beta\). For every one of the \(N_j\) padded frequency
+prefixes \(\eta=C_j\eta\), use two slots of multiplicity one. At
+every physical prefix \(t\in\mathcal P_j\), set
+\(x=x_{ik,L_j\eta}\) and write in those slots the two pairs
+\[
+     (a_k u(-x),a_k u(x)),\qquad (-a_k u(-x),-a_k u(x)),
+\]
+both oriented by \(W_\eta(t)\). By \cref{eq:prefix}, only the
+prefix \(\eta=C_j\beta\) survives at a passing letter. The total
+number of slots needed at this stage and level, including the
+previous moment adjustments, is at most
+\((4+2b_j)N_j\le r_j^3\), by \cref{eq:scale1} and \(r_j\ge8\).
+Thus there is room for each multiplicity separately. All assignments
+are continuous functions of the parameters, even when two atom
+locations coincide.
+
+Combining the two operations, whenever letter \(j\) passes we get
+\begin{equation}\label{eq:advance}
+ M_i^{j+1}(\beta)=P_i^j(\beta)+
+        N_j\sum_{\substack{k<i\\j(i,k)=j}}V(a_k,x_{ik,L_j\beta}) .
+\end{equation}
+Inductively, every output of a passing letter is neutral. Indeed the
+reference is either zero or the output at a passing filler. For
+\emph{every} prefix we have
+\(P_i^j=U_i^j+(\id+K_j)(M_i^j-U_i^j)\).
+The first term is neutral by induction and the second by the two
+multipliers of \(K_j\). Each added contact is neutral as well.
+
+\begin{lemma}[Passing letters]\label{lem:passing}
+If letter \(v\) passes, then
+\(M_i(C_{v+1}\beta)=M_i(C_v\beta)\). In particular
+\(M_i(C_j\beta)=M_i(L_j\beta)\).
+If \(j<J\) and all letters from \(j\) onwards pass, then
+\begin{equation}\label{eq:suffix}
+ M_i(\beta)=P_i^j(\beta)+
+ \sum_{\substack{k<i\\l=j(i,k)\ge j}}
+          N_l V(a_k,x_{ik,L_l\beta}).
+\end{equation}
+\end{lemma}
+\begin{proof}
+The right side of \cref{eq:advance} depends only on the prefix
+before the passing letter. Replacing that letter by its filler
+therefore leaves this output unchanged. In particular, if the next
+letter also passes, its adjustment \(K_{j+1}(M_i^{j+1}-U_i^{j+1})\)
+vanishes. Iteration gives \cref{eq:suffix}. For a word padded after
+a passing \(v\), all later histories omit that letter, so the same
+formula gives the first assertion. Erasing the final run of passing
+letters one at a time gives the second.
+\end{proof}
+
+\subsection{Estimates valid even when tests fail}
+
+All the following bounds hold throughout the parameter box. The
+importance of this uniformity is that the other contacts may be
+moving at the same time as the one whose pairing we are estimating.
+
+\begin{lemma}\label{lem:tails}
+Every entry of \(f_i\) has absolute value at most \(a_i\). We have
+\begin{align}
+ \wt(M_i-D_{a_i})&\le 2\eps^2H_i,\label{eq:tail}\\
+ \wt(M_i(C_{v+1}\beta)-M_i(C_v\beta))
+       &\le4\eps^2\xi_v^9 H_i .\label{eq:step}
+\end{align}
+Consequently, writing \(m_{ik}(\beta)=Q_p(M_i,M_k)/(H_iH_k)\)
+and \(\Delta_v f(\beta)=f(C_{v+1}\beta)-f(C_v\beta)\), we have
+\begin{equation}\label{eq:mainbounds}
+ 0\le m_{ii}\le3,\qquad |\Delta_v m_{ik}|\le64\eps^2\xi_v^9 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+The radius bound follows by induction. The old entries are contracted
+by \(R_j\le1\) or retained, and all new contacts have smaller
+radii. At any frequency a slot with both radii at most \(a\) costs
+at most \(6q_jr_j a^{p/2}\) in weight, by \cref{eq:slot}.
+At most \(4N_j\) slots for the moment adjustments are used at one
+prefix each, and their radii are at most \(R_j a_i\). Thus their
+total weight is at most
+\(24q_jr_j N_j R_j^{p/2}H_i\le\tau_jH_i\).
+The \(2b_jN_j\) possible contact slots are used at \(N_j\)
+prefixes each, with \((p/2)\)-powers of radii at most
+\(H_i/\sigma_j\). Their weight is at most
+\[
+ 12q_jr_j b_j N_j^2 H_i/\sigma_j\le\tau_j H_i .
+\]
+Both estimates use \cref{eq:scale1,eq:scale2}. Summing the two
+costs over \(j\) proves \cref{eq:tail}. The two terms in
+\cref{eq:step} agree up to prefix length \(v\), so their difference
+costs at most \(4H_i\sum_{j\ge v}\tau_j\).
+Use \cref{eq:sumxi}. In particular \(\wt(M_i)\le1.1H_i\).
+Nonnegativity follows from \cref{eq:negative} and the upper bounds
+follow by applying \cref{eq:weight} to the diagonal and to the two
+terms obtained by differencing a bilinear pairing.
+\end{proof}
+
+\subsection{Control on the two faces}
+
+\begin{lemma}\label{lem:mainface}
+Let \(i>k\), \(j=j(i,k)\), and \(s\in\{-1,1\}\). On the face
+\(x_{ik,L_j\beta}=s\) we have
+\begin{equation}\label{eq:mainface}
+ s\,\frac{H_i}{H_k}\,m_{ik}(C_j\beta)\ge200\eps .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Work throughout at \(C_j\beta\). All letters from \(j\) onwards pass,
+so \cref{eq:suffix} applies. We estimate the pairing of each term
+there with \(M_k\), in units of \(H_k^2\).
+
+\emph{The part inherited from earlier levels.}
+Every nonzero value in a prefix of length \(n\) has absolute value
+at least
+\[
+      \delta\left(\prod_{\ell<n} R_\ell\right)a_d
+\]
+for some \(d=i\) or some \(d<i\) with \(j(i,d)<n\).
+This follows inductively. A new contact at level \(\ell\) originates
+at a radius at least \(\delta a_d\) with \(j(i,d)=\ell\), and
+each subsequent extension can shrink a nonzero radius by at most its
+specified factor \(R_\ell\). At length \(j\), each such \(d\)
+agrees with \(i\) from position \(j\) upwards, hence
+\(a_d\ge\sigma_j a_k\). Including the extra factor \(R_j\) in
+\cref{eq:resetrow}, the nonzero locations of \(P_i^j\) have absolute
+value at least \(\rho_j a_k\). This row is neutral. Its sum of
+absolute coefficients off zero is at most
+\((1+2(2m_j+1))N_j\le5q_jr_j\). By \cref{eq:remote,eq:scale2},
+using \(\wt(M_k)\le2H_k\), we obtain
+\[
+             |Q_p(P_i^j,M_k)|\le \tau_j H_k^2.
+\]
+
+\emph{The other contacts.}
+Take \(d\ne k\) in the sum in \cref{eq:suffix} and put
+\(l=j(i,d)\ge j,\ t=j(k,d)\). If \(d>k\), its nonzero
+contact locations have absolute value at least
+\(\delta a_d\ge\rho_t a_k\). By neutrality and \cref{eq:remote}
+the pairing before multiplication by \(N_l\) is at most
+\(8C\rho_t^{p-2}H_k^2\) in absolute value. If \(d<k\),
+\cref{eq:weight} gives \(16H_dH_k\le16H_k^2/\sigma_t\).
+In both cases multiplication by \(r_t\) still gives at most
+\(\tau_t H_k^2\), by \cref{eq:scale2}. Now \(N_l\le N_j r_t\).
+Indeed either \(l=j\) or \(l>j\), in which case \(t=l\)
+and \(N_l\le r_l\). The sum of these errors is therefore bounded by
+\[
+ N_j H_k^2\sum_t b_t\tau_t\le N_j\eps^2 H_k^2
+\]
+using \cref{eq:scale1,eq:sumxi}.
+
+\emph{The selected contact.}
+By oddness, homogeneity and \cref{eq:contact-end}, its signed pairing
+with \(D_{a_k}\) is at least \(1000\eps H_k^2\) before the factor
+\(N_j\). Replacing \(D_{a_k}\) by \(M_k\) costs at most
+\(16\eps^2 H_k^2\) by \cref{eq:weight,eq:tail}. This leaves at least
+\(900\eps N_j H_k^2\) after multiplication. Subtracting both previous
+errors, using \(N_j\ge1\), proves \cref{eq:mainface}.
+\end{proof}
+
+
+\section{Repairs at failed tests}\label{sec:repairs}
+
+The estimate in \cref{lem:mainface} concerns \(C_j\beta\). To
+reach \(\beta\) we must restore the letters at \(v=j,\ldots,J-1\).
+A passing letter makes no change by \cref{lem:passing}. At a failure
+we need to change one mixed pairing by a controlled amount without
+paying for one channel per pair of stages. We reuse a channel for
+the same pair of low digits in every high-digit block. Its scale
+will be constant inside such a block and will change rapidly between
+blocks.
+
+\subsection{The three gains}
+
+First we verify that the gains needed in this argument fit
+\cref{eq:profile}. Put \(U_j=(B-1)d_j,\ u_{ij}=i_jd_j\).
+Index ordinary pairs of bits by
+\[
+ \pairs=\{(j,a,l,e):0\le j<J,\ 1\le a\le U_j,\
+                         1\le l\le F,\ e\in\{0,1\}\}.
+\]
+Choose \(A_{ij}\subseteq\{1,\ldots,U_j\}\) of size \(u_{ij}\) and
+\(B_0\subseteq\{1,\ldots,F\}\) of size \((F-1)/2\).
+Include a pair in \(S_i\) when the two statements \(a\in A_{ij}\)
+and \(l\in B_0\) agree. Use the empty mask in the main channel.
+The mask \(Z_*\) consists of all pairs with \(l\in B_0\).
+For a mask \(Z_v\), use the same rule for \(j>v\), and take exactly
+the pairs with \(e=1\) for \(j\le v\). Counting gives
+\begin{equation}\label{eq:masks}
+ \begin{aligned}
+ |S_i|&=\sum_j(F+1)U_j-2n_i,\\
+ |S_i\triangle Z_*|&=\sum_j2FU_j-2Fn_i,\\
+ |S_i\triangle Z_v|&=\sum_{j\le v}FU_j+\sum_{j>v}2FU_j
+                              -2F\sum_{j>v}u_{ij}.
+ \end{aligned}
+\end{equation}
+For example, for fixed \(j,a\) the number of pairs in \(S_i\)
+is \(F-1\) or \(F+1\) according as \(a\in A_{ij}\) or not. Flipping
+membership whenever \(l\in B_0\) makes the count zero or \(2F\),
+respectively. Flipping it for \(e=1\) makes the count \(F\) in
+either case.
+
+In each line absorb the term independent of \(i\) by choosing \(g_c\)
+to be two to the negative of that term. The three resulting
+prefactors in \cref{eq:profile}, apart from the sign, are
+\[
+ H_i^{-1}\quad\text{(main)},\qquad
+ (H_i^F)^{-1}\quad\text{(all tags)},\qquad
+ (H_{i,>v}^F)^{-1}\quad\text{(failure at level \(v\))}.
+\]
+The main channel uses \(d_c=0,\ell_c=0,P_{c,i}=f_i\).
+All further channels use \(\ell_c=1\).
+
+For a lookup with prefactor \(G_i^{-1}\), sign \(\alpha_i=\e(d_c(i))\),
+weight \(w\ge0\) and radius \(r_i\), put the scalar
+\(w^{1/p}G_i^{2/p}r_i\) at the tag in question. By homogeneity the
+pairing in this channel between \(i\) and \(k\) is
+\begin{equation}\label{eq:pulse}
+ w\alpha_i\alpha_k F_{G_i/G_k}(r_k,r_i).
+\end{equation}
+The diagonal
+is \(2w|r_i|^p\), independently of \(G_i\). A radius zero makes the
+channel inactive at that stage.
+
+For \(i>k\) write \(j=j(i,k)\), \(X=H_i/H_k\).
+When \(G_i=H_i^F\), or when \(G_i=H_{i,>v}^F\) with \(v<j\),
+the ratio \(g=G_i/G_k\) is at least \(X^{F/2}\) by
+\cref{eq:truncated}. Thus \(g\ge16\), and
+\begin{equation}\label{eq:speed}
+       Cg^{1-2/p}X\le C X^{-2}\le C/\sigma_j
+                             \le\tau_j .
+\end{equation}
+This is the reason for choosing \(F(2/p-1)\ge6\). By \cref{lem:est}
+it controls both the interaction and its sensitivity to the two radii.
+
+\subsection{Two signed lookups for each ordered pair}
+
+The residue of a stage at level \(v\) consists of its digits through
+\(v\), a word with \(b_v\) possible values. Two stages belong to the
+same block if their digits strictly above \(v\) agree. Write
+\(i[s]\) for the stage obtained by replacing the residue of \(i\)
+by \(s\). For unequal residues \(r,s\) let \(j(r,s)\) be their
+highest differing position. Put
+\[
+ E_v=\eps\xi_v^4,\qquad
+ w_v(r,s)=E_v\,\xi_{j(r,s)}^2\quad(r\ne s),\qquad w_v(r,r)=0.
+\]
+By the same count as in \cref{eq:sumxi},
+\(\sum_s w_v(r,s)\le E_v\) and \(\sum_v E_v\le\eps\).
+
+For every level \(v\), failure name at \(v\), and ordered pair
+\(r\ne s\), use two channels of weight \(w_v(r,s)\) and
+\(G_i=H_{i,>v}^F\). They are active only at tags with this failure
+name. The first has the constant sign \(+1\). In the second use a
+binary character on the residue taking opposite signs at \(r,s\).
+Take a bit where the residues differ and use its sign. This gives
+a character of \(I\) because we use binary addition on the
+\(b(v+1)\) retained bits.
+Set the radii as follows.
+\begin{itemize}
+\item At a stage with residue \(s\) use radius 2 in both channels.
+\item At a stage \(i\) with residue \(r\), put \(k=i[s]\). For \(i>k\)
+use radii \(2+z\) and \(2-z\), respectively, with a new parameter
+\(z=z_{ik,v,C_{v+1}\beta}\in[-1,1]\). For \(i<k\) use radius 2
+in both channels.
+\item All other radii are zero.
+\end{itemize}
+In particular the assignment at level \(v\) depends only on
+\(C_{v+1}\beta\). The scalar at a lookup is free to depend on the
+stage, even though the mask and character are shared.
+
+Let \(S_{ik}(\beta)\) denote the pairing summed over all these
+channels. In \(\Delta_v S_{ik}\) the earlier levels agree, and the
+later ones are inactive on both padded words. What remains is exactly
+the level \(v\) contribution if \(v\) fails, and zero if \(v\) passes.
+We need three bounds on this sum.
+
+\begin{lemma}\label{lem:sparse}
+For all \(i\) we have
+\[
+ 0\le S_{ii}\le128\eps,\qquad
+          |\Delta_v S_{ii}|\le128E_v .
+\]
+If \(i>k\), \(j=j(i,k)\), \(X=H_i/H_k\), then
+\begin{equation}\label{eq:sparse-small}
+              X|S_{ik}(C_j\beta)|\le 2\eps .
+\end{equation}
+If \(v\ge j\) fails, then on the face
+\(z_{ik,v,C_{v+1}\beta}=s_0\in\{-1,1\}\) we have
+\begin{equation}\label{eq:sparse-large}
+            s_0\,\Delta_v S_{ik}(\beta)\ge2 E_v\xi_j^2.
+\end{equation}
+\end{lemma}
+\begin{proof}
+For a fixed tag, stage and level, at most one failure name is active. The
+sum of the incident weights is at most \(4E_v\), counting both
+orders and both signs. Each diagonal is at most \(32\) times its
+weight, by \cref{eq:pulse} and the radius bound \(4\). This proves
+the first two estimates. At \(C_j\beta\) only levels \(v<j\) can
+contribute. By \cref{eq:speed} the sum of the absolute values times
+\(X\) is at most \(4\tau_j\sum_{v<j}E_v\le2\eps\).
+
+For the last estimate \(i,k\) are in the same block, so their gains
+are equal. Only the two orders of their residue pair can contribute.
+The order starting at the earlier stage gives zero, since its equal
+radii occur with opposite mixed signs. In the other order the sum is
+\[
+ E_v\xi_j^2\bigl(Q_p(D_2,D_{2+z})-Q_p(D_2,D_{2-z})\bigr)
+       =E_v\xi_j^2\bigl((2+z)^p-(2-z)^p\bigr).
+\]
+At \(z=s_0\) the signed difference is \(3^p-1\ge2\).
+\end{proof}
+
+\subsection{Filling the diagonal and solving the equations}\label{sec:diagonal}
+
+Use one more lookup with trivial character, weight one,
+\(G_i=H_i^F\), and radius
+\begin{equation}\label{eq:dense}
+ r_i(\beta)=\left(\frac{6-m_{ii}(\beta)-S_{ii}(\beta)}{2}\right)^{1/p}.
+\end{equation}
+The base lies in \([1,3]\) by \cref{eq:mainbounds,lem:sparse},
+so \(1\le r_i\le4\). Write \(D_{ik}^*(\beta)\) for this last
+pairing. By \cref{eq:pulse}, \(m_{ii}+S_{ii}+D_{ii}^*=6\)
+identically. The inverse power \(t^{1/p}\) is 1-Lipschitz on
+\([1,\infty)\). Thus
+\[
+ |\Delta_v r_i|\le(64\eps^2\xi_v^9+128E_v)/2\le96E_v .
+\]
+For \(i>k\) and \(j,X\) as before, \cref{eq:speed,lem:est} give
+\begin{equation}\label{eq:dense-small}
+ X|D_{ik}^*|\le\tau_j\le\eps,\qquad
+ |\Delta_v D_{ik}^*|\le192\tau_j E_v\le E_v\xi_j^2 .
+\end{equation}
+Both the radius and the pairing have zero increment at a passing
+letter by \cref{lem:passing} and the definition of \(S_{ik}\).
+
+\begin{proof}[Proof of \cref{prop:profile}]
+Write \(\Psi_{ik}=m_{ik}+S_{ik}+D_{ik}^*\). The contact and lookup
+variables together form a finite cube. All pairings are continuous
+on this cube, since the choices of slots, failing tests and signs
+are fixed independently of the variables. For each \(i>k\),
+\(j=j(i,k)\), impose the following equations.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For each history \(\lambda=L_j\lambda\), impose
+\(\Psi_{ik}(\lambda)=0\) on the coordinate \(x_{ik,\lambda}\).
+\item For each \(v\ge j\) and padded word \(\lambda=C_{v+1}\lambda\)
+failing at \(v\), impose \(\Delta_v\Psi_{ik}(\lambda)=0\) on the
+coordinate \(z_{ik,v,\lambda}\).
+\end{enumerate}
+Unused coordinates may have identically zero equations. In (i) the
+signed main term on either face, multiplied by \(X\), is at least
+\(200\eps\) by \cref{lem:mainface}. The other terms together cost
+at most \(3\eps\) by \cref{eq:sparse-small,eq:dense-small}.
+In (ii) the signed increment from the two kinds of lookup is at least
+\(E_v\xi_j^2\ge\eps\xi_v^6\) by
+\cref{eq:sparse-large,eq:dense-small}. This exceeds the possible
+main error \(64\eps^2\xi_v^9\). Thus \cref{lem:box} gives a common
+zero. For an arbitrary word \(\beta\), the pairing at \(C_j\beta\)
+equals that at \(L_j\beta\), since passing increments vanish.
+It is zero by (i). At a failed \(v\ge j\) use (ii) with
+\(\lambda=C_{v+1}\beta\), for which \(C_v\lambda=C_v\beta\).
+Telescoping from \(j\) to \(J-1\) now gives \(\Psi_{ik}(\beta)=0\).
+Symmetry gives the other
+order, and the diagonal has already been fixed.
+
+It remains to count the resources. The main and final channels can
+keep the whole tag. A channel on a named failure has support in its
+named class, so uses the projection of \cref{eq:failcost}. Summing
+over all pairs and signs at level \(v\) costs at most
+\(4b_v^2|Z|/r_v\le4\xi_v|Z|\) by \cref{eq:scale1}. Thus the total
+is at most \(6|Z|\). Also \(|\pairs|=2F\sum_j U_j\le4FGNh\)
+and \((\bits E)^2\le N^2 h\). A fixed integer \(M\) dominating the
+three constants proves \cref{eq:profilecost,eq:tagcost}.
+\end{proof}
+
+
+\section{Realizing the rows by scalar coordinates}\label{sec:chart}
+
+A profile has a different table for each stage and two ways to read a
+tag. We must now produce a \emph{single} ordinary table per channel,
+with the normalized rows of \cref{eq:row}. The calculation has three
+parts. A linear system exposes a word \(w\) in a character sum. A
+second sum supplies the desired quadratic phase of that word. Finally
+the phase factors over the pairs of bits, the stage and the tags.
+We keep track of the signs in this calculation, since a sign depending
+jointly on the channel and the stage could spoil orthogonality.
+
+Fix a profile as in \cref{prop:profile}, allowing the common diagonal
+to be \(T>0\). We have \(h\ge2\), so the order required below
+is a power of two greater than one.
+Let \(W\) be a binary field of order \(Q\), with a fixed binary linear
+identification
+\begin{equation}\label{eq:packing}
+ W=(\F^2)^{\pairs}\oplus\tagsp(I)\oplus Z\oplus Z,\qquad
+ Q=4^{|\pairs|}h^2|Z|^2 .
+\end{equation}
+Write \(x\in W\) as \((x_A,(x_M,x_N),x_T,x_Z)\) with
+\(x_M\in I,\ x_N\in I^*\). Let \(\DD\) be a quadratic extension
+of \(W\), with basis \(1,\theta\). We view \(W\) as a subfield of
+\(\DD\) and identify a bit with its multiple of the field element 1.
+
+\begin{proposition}[Local tables]\label{prop:chart}
+Let \(h\ge2\) and let a profile satisfy \cref{eq:target}
+with \(6\) replaced by \(T>0\).
+There is a binary space \(R_0\), \(|R_0||Z|=|\DD|^{14}\), and
+one scalar table per channel on the dual of
+\[
+ \freq=W^2\oplus R_0\oplus I^*\oplus Z,\qquad
+ f=(\lambda,\rho,\sigma,\zeta),\qquad \lambda=(a,s).
+\]
+Write \(u(f)\) for the tuple of their normalized rows, and put
+\(T_0=hT\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item If \(s\ne0\), then
+\begin{equation}\label{eq:markerGram}
+ Q_p(u(\lambda,\rho,\sigma,\zeta),u(\lambda,\rho,\sigma',\zeta))
+       =T_0\ind{\sigma=\sigma'} .
+\end{equation}
+There is \(\beta=\beta(\lambda,\rho)\in Z\) such that
+\(u_c(f)\ne0\) implies \(v_{i,c}(\zeta+\beta)\ne0\) for some \(i\).
+\item If \(s=0\) and \(a\ne0\), then \(Q_p(u(f),u(f))\le4T_0\).
+If \(\lambda=0\) and \(f\ne0\), then \(u(f)=0\).
+\end{enumerate}
+\end{proposition}
+
+\subsection{A linear system with one exceptional line}
+
+Extend \(1\in W\) to a binary basis and take the corresponding
+coordinate functional \(\tau\), so \(\tau(1)=1\).
+Choose a binary basis of \(\DD\) with coordinates cyclically indexed
+starting at 0. For \(v,S\in\DD\) define
+\[
+ (Cv)_j=v_j+v_{j+1},\qquad (G_Sv)_j=S_jv_{j+1}.
+\]
+If a vector in \(\ker(C+G_S)\) has a bit equal to one, the next
+bit must also be one and the corresponding bit of \(S\) must be
+zero. Continuing around the cycle shows that the kernel is trivial
+unless \(S=0\), in which case it consists of the two constant strings.
+
+Let \(\gamma=a+\theta s\). The information we initially record
+about a word \(w\in W\) is
+\[
+      M_\lambda(w)=aw+\tau(aw)+\theta sw .
+\]
+For \(u=(h_0,v,\omega)\in\DD^3\), \(h_0=h_1+\theta h_2\), put
+\[
+ C_0u=(h_0,Cv,h_0+v_0),\qquad
+ C_\lambda' u=(0,G_s v+sh_1+ah_2,\gamma\omega).
+\]
+In the middle equation we take the bits of \(s\) after its inclusion
+in \(\DD\), using the same cyclic basis as for \(v\). The equation
+\((C_0+C_\lambda')u=(M_\lambda(w),0,0)\) has the solution
+\begin{equation}\label{eq:particular}
+ u_w=(M_\lambda(w),\mathbf c_{\tau(aw)},w),
+\end{equation}
+where \(\mathbf c_e\) is the string with all bits \(e\).
+Indeed \(G_s\mathbf c_e=es\),
+\(s(aw+\tau(aw))+a(sw)=s\tau(aw)\) and
+\(M_\lambda(w)+\tau(aw)=\gamma w\). The purpose of the cyclic
+equation is to recover the missing bit \(\tau(aw)\) uniquely when
+\(s\ne0\) and with at most two choices otherwise.
+
+To make \emph{all} coefficients linear in the frequency, use the
+space \(Y=\DD^3\oplus\DD^3\) and the square system
+\begin{equation}\label{eq:matrix}
+ \begin{aligned}
+ \MM_\lambda(u,u')&=
+   \bigl(C_0(\gamma u')+C_\lambda' u,\ \gamma u-\gamma^2u'\bigr),\\
+ b_\lambda(w)&=\bigl((M_\lambda(w),0,0),0\bigr).
+ \end{aligned}
+\end{equation}
+Multiplication on triples is componentwise. The coefficients are
+binary linear in \(\lambda\), since squaring is binary linear.
+When \(\gamma\ne0\), the lower equation with right side zero gives
+\(u=\gamma u'\). Hence \(y_w=(u_w,\gamma^{-1}u_w)\) is a solution
+of \(\MM_\lambda y=b_\lambda(w)\), linear in \(w\).
+Write \(q(y)\) for the \(W\)-component along 1 of the entry
+\(\omega\) in the first triple, so \(q(y_w)=w\).
+
+Still assuming \(\gamma\ne0\), for a homogeneous solution we have
+\(h_0=0\), \(v\in\ker(C+G_s)\),
+and \(\omega\) is then determined by \(v_0\). It follows that
+\(\MM_\lambda y=\xi\) has exactly one solution for every
+\(\xi\in Y\) when \(s\ne0\), and at most two solutions when
+\(s=0,\ a\ne0\). The latter system need not be consistent.
+
+\subsection{Physical addresses and values}
+
+Before splitting off the tag, use the frequency coordinates and
+dual labels in the following table. The ordinary evaluation pairings
+are understood.
+\[
+\begin{array}{@{}lcccccc@{}}
+ \toprule
+ \text{Space}&W^2&Y^*&I^*&Y&\DD^*&\DD\\
+ \text{Frequency}&\lambda&\eta_{\rm full}&\sigma&\xi&t&r\\
+ \text{Physical label}&\text{address}&y&m&\alpha&U&\alpha_U\\
+ \bottomrule
+\end{array}
+\]
+This frequency space has size \(|\DD|^{15}h\).
+Fix a channel \(c\) and abbreviate \(\ell=\ell_c,\ d=d_c\).
+For a physical label other than its first coordinate, set \(q=q(y)\).
+We will assign one address for each extra word \(w\in W\). The
+scalar we wish to place there is determined by
+\begin{equation}\label{eq:physicalword}
+ i=m+w_M+q_M,\quad
+ t_{\rm in}=
+ \begin{cases}
+ w_T,&\ell=0,\\
+ w_T+q_T+q_Z,&\ell=1 .
+ \end{cases}
+\end{equation}
+Use \(P_{c,i}(t_{\rm in})\) if all pairs in \(w_A\) outside
+\(S_i\triangle Z_c\) vanish, and zero otherwise. Later we will
+apply one fixed dilation to this entire channel.
+
+Here are the two inputs to the second character sum. For
+\(x_A=((u_j,v_j))_j,\ x'_A=((u'_j,v'_j))_j\), put
+\begin{align*}
+ B_\ell(x,x')&=\sum_j u_jv'_j+x_N(x'_M)+B_\ell^{\rm tag}(x,x'),\\
+ B_0^{\rm tag}(x,x')&=(x_T)_2((x'_T)_1)+(x_Z)_2((x'_Z)_1),\\
+ B_1^{\rm tag}(x,x')&=(x_T)_2((x'_Z)_1)+(x_Z)_2((x'_T)_1).
+\end{align*}
+Write \(\Phi_\ell(x)=B_\ell(x,x)\). The tag parts are respectively
+\(q_E(x_T)+q_E(x_Z)\) and \([x_T,x_Z]\).
+Let \(\mB_{q,d}\in W\subset\DD\) be \(q\) with its \(N\)-coordinate
+replaced by \(d\), and define a binary functional on \(\DD\) by
+\[
+ \mA_{q,m}(u+\theta v)
+       =B_0(q,u)+u_N(m)+B_1(q,v)+v_N(m).
+\]
+Set \(c_\ell=1\) for \(\ell=0\) and \(c_\ell=\theta\) for \(\ell=1\).
+Since \(B_\ell\) ignores the \(N\)-coordinate of its second argument,
+\begin{equation}\label{eq:bilinearphase}
+       \mA_{q,m}(c_\ell\mB_{q,d})=\Phi_\ell(q)+d(m).
+\end{equation}
+Both inputs are independent of the extra word \(w\).
+
+Suppress the subscripts on \(\mA,\mB\). Choose as first address
+the functional on \(W^2\) given by
+\begin{equation}\label{eq:address}
+ \begin{aligned}
+ \lambda\longmapsto{}&
+    \alpha(\MM_\lambda y+b_\lambda(w))+\tau(aw)\\
+    &+\alpha_U(c_\ell\gamma^2 U+c_\ell\gamma\mB)
+        +\mA(c_\ell\gamma U).
+ \end{aligned}
+\end{equation}
+Every term is binary linear in \(\lambda\), so this specifies a
+physical label independently of the frequency at which the table
+will later be read. With all other labels fixed, distinct \(w\) give distinct first
+addresses.
+Indeed, if two words differ by \(\Delta\ne0\), evaluate the difference
+of their addresses at \((\Delta^{-1},0)\). The change in the
+measurement is \(1+\tau(1)=0\), and the change in the extra bit
+is \(\tau(1)=1\). All other terms agree. Thus the assignment
+\cref{eq:physicalword} defines an ordinary scalar table, with zeros
+at unused addresses.
+
+
+\subsection{Reading one branch of the Walsh sum}
+
+Take \(\lambda\ne0\). In the unnormalized Walsh sum, summation
+over \(\alpha,\alpha_U\) imposes the equations
+\[
+ \MM_\lambda y+b_\lambda(w)=\xi,\qquad
+       c_\ell\gamma^2 U+c_\ell\gamma\mB=r
+\]
+and contributes \(|Y||\DD|\) by \cref{eq:linear-sum}. The solutions
+are
+\begin{equation}\label{eq:branch}
+ y=\bar y+y_w,\qquad \MM_\lambda \bar y=\xi,\qquad
+ U=\mB/\gamma+r/(c_\ell\gamma^2).
+\end{equation}
+Each choice of \(\bar y\) gives one branch. The set of branches is
+common to all channels and independent of \(\sigma,\zeta,w\).
+The terms involving \(U\) that remain in the phase are
+\[
+ \mA(c_\ell\mB)+\mA(r/\gamma)
+           +t(\mB/\gamma)+t\bigl(r/(c_\ell\gamma^2)\bigr).
+\]
+By \cref{eq:bilinearphase} this is
+\begin{equation}\label{eq:phase}
+ \Phi_\ell(q)+d(m)+L(q)+N(m)
+      +t(\mB_{0,d}/\gamma)+t\bigl(r/(c_\ell\gamma^2)\bigr),
+\end{equation}
+where
+\[
+ L(q)=\mA_{q,0}(r/\gamma)+t(\mB_{q,0}/\gamma),\qquad
+ N(m)=\mA_{0,m}(r/\gamma).
+\]
+These two linear forms do not depend on the channel. This is why
+we used both components of the quadratic extension in \(\mA\).
+
+We next separate the coordinate to which the projections \(\pi_c\)
+will be applied. The map
+\[
+ \iota\colon Z\longrightarrow Y^*,\qquad
+             \iota(\zeta)(y)=[\zeta,q(y)_T]
+\]
+is injective, by surjectivity of \(y\mapsto q(y)_T\) and
+nondegeneracy of the polar form. Fix a linear complement \(K'\)
+to its image. Decompose \(\eta_{\rm full}=\eta+\iota(\zeta)\) and put
+\[
+ \rho=(\eta,\xi,t,r)\in
+ R_0=K'\oplus Y\oplus\DD^*\oplus\DD .
+\]
+This is a linear change of frequency coordinates common to all
+channels. More explicitly, if \(J\) carries the split frequencies
+to the original ones, take the new table at \(v\) to be the old
+one at \(v\circ J^{-1}\). Its row at \(f\) is then the old row
+at \(Jf\). Since
+\(|Y|=|\DD|^6\), it gives the claimed \(|R_0||Z|=|\DD|^{14}\).
+
+Fix a branch and put \(e_0=q(\bar y)\). We have \(q=e_0+w\).
+The two tag arguments in \cref{eq:physicalword} suggest translating
+the last tag coordinate of \(w\) so that both components of the shift
+of \(q\) are identical. More precisely, let
+\[
+ o=(0,(0,0),0,(e_0)_T+(e_0)_Z),\qquad e_*=e_0+o ,
+ \qquad w=x+o,\quad m=i+(e_0)_M .
+\]
+Now \(q=x+e_*\), the stage is exactly \(i\), and \(t_{\rm in}\)
+is \(x_T\) in mode zero and \(x_Z\) in mode one. The restriction
+on the ordinary pairs involves just \(x_A\).
+
+For a binary quadratic form \(\Phi\) write
+\(\partial_e\Phi(x)=\Phi(x+e)+\Phi(x)+\Phi(e)\).
+The two forms in our construction satisfy
+\[
+        \partial_{e_*}\Phi_0(x)=\partial_{e_*}\Phi_1(x).
+\]
+Indeed their tag terms both give \([(e_0)_T,x_T+x_Z]\) and the
+other terms already agree. Thus the linear form
+\[
+ \Lambda(x)=\tau(ax)+\eta(y_x)+\partial_{e_*}\Phi_0(x)+L(x)
+\]
+is common to both modes. Combining \cref{eq:phase} with the remaining
+terms \(\tau(aw)+\eta_{\rm full}(y)+\sigma(m)\), we obtain the phase
+\begin{equation}\label{eq:separated}
+ \sigma((e_0)_M)+C_c+
+ \sigma(i)+d_c(i)+N(i)+\Phi_\ell(x)+\Lambda(x)+[\zeta,x_T].
+\end{equation}
+Here \(C_c\) is independent of \(i,\sigma,x\). For clarity, its terms
+are the constant parts of the substitutions,
+\begin{align*}
+ C_c={}&\eta(\bar y)+\tau(ao)+\eta(y_o)+[\zeta,(e_0)_T]
+                   +\Phi_\ell(e_*)+d_c((e_0)_M)\\
+      &+L(e_*)+N((e_0)_M)+t(\mB_{0,d_c}/\gamma)
+                   +t\bigl(r/(c_\ell\gamma^2)\bigr).
+\end{align*}
+In particular \(\Lambda\) and \(N\) are independent of
+\(c,\sigma,\zeta\).
+
+\subsection{Factoring the signs and the gains}
+
+Decompose the common form as
+\[
+ \Lambda(x)=\lambda_A(x_A)+[u,(x_M,x_N)]
+                               +[\beta,x_T]+[\nu,x_Z] .
+\]
+The effective input tag will be \(\beta+\zeta\). When \(s\ne0\)
+the branch is unique, so \(\beta\) depends only on \(\lambda,\rho\).
+For fixed \(i\), sum over the parts of \(x\) in \cref{eq:separated}.
+\begin{itemize}
+\item Each free ordinary pair contributes \(2\e(\alpha\alpha')\)
+if the linear phase on it is \(\alpha u_j+\alpha'v_j\).
+For a set \(S\) denote the product of the signs by
+\(\varepsilon_A(S)\). The factor is
+\(2^{|S_i\triangle Z_c|}\varepsilon_A(S_i)\varepsilon_A(Z_c)\),
+since repeated signs square to one.
+\item The pair \((x_M,x_N)\) gives \(h\e(q_I(u))\).
+\item In mode zero, summing over \(x_Z\) gives
+\(|E|\e(q_E(\nu))\), leaving
+\(\rd_0(P_{c,i},\beta+\zeta)\) from \(x_T\).
+In mode one, the coefficient of \(x_T\) is the polar pairing with
+\(x_Z+\beta+\zeta\). The sum forces \(x_Z=\beta+\zeta\) and gives
+\(|Z|\e([\nu,\beta+\zeta])\rd_1(P_{c,i},\beta+\zeta)\).
+\end{itemize}
+Put \(G_0=|E|,\ G_1=|Z|\). After division by \(|\freq|\), the row
+contributed by this branch, before the final dilation, is
+\begin{equation}\label{eq:extracted}
+ A_c\,\varrho(\sigma)\,\omega_c
+      \sum_{i\in I}\epsilon_i\,\e(\sigma(i)) v_{i,c}(\beta+\zeta),
+ \qquad A_c=\frac{|Y||\DD|hG_{\ell_c}}{|\freq|g_c}
+            =\frac{G_{\ell_c}}{|\DD|^8g_c}.
+\end{equation}
+The stage sign is \(\epsilon_i=\varepsilon_A(S_i)\e(N(i))\).
+The marker sign is \(\varrho(\sigma)=\e(\sigma((e_0)_M))\).
+The character \(\e(d_c(i))\) is already included in \(v_{i,c}\).
+The remaining sign
+\[
+ \omega_c=\e(C_c+q_I(u))\,\varepsilon_A(Z_c)
+ \begin{cases}
+  \e(q_E(\nu)),&\ell_c=0,\\
+  \e([\nu,\beta+\zeta]),&\ell_c=1
+ \end{cases}
+\]
+is independent of both \(i\) and \(\sigma\).
+
+\begin{proof}[Proof of \cref{prop:chart}]
+Dilate all entries of channel \(c\) by \(A_c^{-2/p}\).
+In a pairing within that channel, \cref{eq:hom} cancels the factor
+\(A_c^2\). For two markers at the same branch the sum of pairings
+from \cref{eq:extracted} is therefore
+\[
+ \varrho(\sigma)\varrho(\sigma')
+       \sum_{i\in I}T\e((\sigma+\sigma')(i))
+           =hT\ind{\sigma=\sigma'} .
+\]
+Here we used orthogonality of the profile, including its diagonal.
+This proves (i) since there is just one branch when \(s\ne0\).
+A nonzero row in a channel requires at least one nonzero summand in
+\cref{eq:extracted}, proving the claimed support condition.
+
+At \(s=0,\ a\ne0\) the same calculation gives energy \(T_0\) for
+each branch separately. There are at most two. All measures have
+mass zero, so \cref{eq:negative} applied to the difference gives
+\(Q_p(u+v,u+v)\le2Q_p(u,u)+2Q_p(v,v)\).
+This proves the bound \(4T_0\).
+
+Finally at \(\lambda=0\) the first address contributes no phase.
+For fixed \(y,m\), the distribution of assigned scalars over \(w\)
+is independent of \(y,m\). Indeed translate \(w_M\) by \(m+q_M\)
+and in mode one also translate \(w_T\) by \(q_T+q_Z\). The resulting
+values, before the fixed channel dilation, are
+\(P_{c,w_M}(w_T)\) subject to the restriction on
+\(w_A\). Unused addresses contribute zero anchored mass. The sum
+over \(w\) is thus constant in the other physical labels. Character
+orthogonality kills every nontrivial frequency over \(\lambda=0\).
+At the full zero frequency the row itself need not vanish, but its
+entry in the distance spectrum is zero by definition.
+\end{proof}
+
+
+\section{Completing the construction below two}\label{sec:lowcount}
+
+We have local tables with a single exceptional line \(s=0\).
+We first prevent collisions on this line. We will then distribute
+copies of the local spectrum over a larger space so that the cap
+\(4T_0\) on that line is enough to guarantee an upper bound equal to
+the desired final energy.
+
+\subsection{Protecting the exceptional line}
+
+Write \(G=I^*\), \(X=W^2\oplus R_0\oplus G\), so that
+\(\freq=X\oplus Z\). Use \cref{lem:field} with markers \(g\in G\)
+and aligned word
+\[
+                (a,s,\rho,\sigma+g).
+\]
+Designate \(d=\bits(G\oplus Z)\) bits of \(s\) and let the additional
+word be \((g,\zeta)\). This fits because
+\(\bits W=2(|\pairs|+\log_2 h+\bits Z)\).
+Use any lifting field of order \(K\) with
+\begin{equation}\label{eq:lowerK}
+       \log_2 K\ge\bits X+\bits Z+d^2 .
+\end{equation}
+Set \(V_0=K^2|Z|\). There are \(\kappa\) groups with
+\(hK^2/8\le\kappa|X|\le hK^2\).
+
+Consider two nonzero inputs whose two field components coincide.
+We know that \(a,s,\rho,\sigma+g\) coincide. If \(s=0\), the
+additional word also coincides. Recovery in \cref{lem:field}(iii)
+then gives the very same group and input. If \(s\ne0\) and the last
+word \(\zeta\) coincides, distinct groups must have different \(g\),
+hence different \(\sigma\). Their mixed pairing is zero by
+\cref{eq:markerGram}.
+
+In channel \(c\) replace the last component by \(\pi_c\zeta\).
+This projection preserves injectivity within a group, by the first
+component of the field lift. To check the other condition of
+\cref{lem:operations}(iii), it suffices to consider \(s\ne0\).
+If both rows in the channel are nonzero, their effective tags
+\(\zeta+\beta,\zeta'+\beta\) belong to its support. They have the
+\emph{same} offset, since \(\beta\) depends only on \(\lambda,\rho\).
+Linearity and \(\pi_c\zeta=\pi_c\zeta'\) give equality of their
+projected effective tags, so injectivity on the support gives
+\(\zeta=\zeta'\). This proves that the projected tables realize
+\cref{eq:spectrum}. Their total cost is
+\(K^2\sum_c |U_c|\le M V_0\).
+
+\subsection{Two families of graphs}
+
+Keep the group indices fixed and write \(Z_0=R_0\oplus G\oplus Z\).
+Enlarge the frequency space from \(W^2\oplus Z_0\) to
+\(\DD^2\oplus Z_0\), leaving \(Z_0\) unchanged in every map below.
+Regard the old pair as \(z=a+\theta s\in\DD\). Its exceptional
+line is \(W\subset\DD\).
+Take \(c_0=1,c_1=\theta,c_2=1+\theta\) and let
+\[
+             O=c_0 W\cup c_1 W\cup c_2 W .
+\]
+These are three distinct \(W\)-lines, meeting only at zero, so
+\(|O|\le3Q\). Use one graph \(X_u\) for each \(u\notin O\) and, independently,
+one graph \(Y_v\) for each \(v\notin O\),
+\[
+      X_u=\{(x,ux):x\in\DD\},\qquad
+      Y_v=\{(x,vx^2):x\in\DD\}.
+\]
+For each of the three \(c_l\), push a copy of the local spectrum to
+\(X_u\) via \(x=(u/c_l)z\), and to \(Y_v\) via \(x=(c_l/v)z\).
+All maps are binary linear injections. Give each copy weight \(1/3\)
+by \cref{lem:operations}. The contribution of a copy off its graph
+is zero.
+
+\begin{lemma}\label{lem:cover}
+The resulting spectrum is at most \(2T_0\) everywhere. It equals
+\(2T_0\) unless the first two coordinates lie in
+\begin{equation}\label{eq:omit}
+ \{(0,y):y\in\DD\}\ \cup\
+       \bigcup_{u\in O} X_u\ \cup\ \bigcup_{v\in O}Y_v .
+\end{equation}
+\end{lemma}
+\begin{proof}
+At \(xy\ne0\) the only possible slopes are
+\(u=y/x,\ v=y/x^2\), so \(v=u/x\) and \(u=vx\).
+If a copy on \(X_u\) is exceptional, then \(x=(u/c_l)a\) for
+some \(a\in W^\times\). Thus \(v=c_l/a\in O\). Similarly, an
+exceptional copy on \(Y_v\) forces \(u=c_la\in O\).
+If both slopes are retained, all six copies are regular and their
+sum is \(2T_0\). If just one slope is retained, at most one of its
+three copies is exceptional, since the other nonzero slope belongs
+to at most one of the three lines. The sum is then at most
+\((4T_0+T_0+T_0)/3=2T_0\). If neither slope is retained, the sum
+is zero. At \(x=0,\ y\ne0\) there is no graph through the point.
+At the origin every copy has zero spectrum by \cref{prop:chart} and
+the zero-frequency convention. Finally \(y=0,\ x\ne0\) gives only
+omitted slopes.
+\end{proof}
+
+\subsection{The final count}
+
+There are at most \(6|\DD|\) copies. The number of possible deficits
+is at most \(|\DD|(1+6Q)|Z_0|\), by \cref{eq:omit}.
+Since \(|X||Z|=Q^2|Z_0|\) and \(h\le Q\), the upper count in the
+field lift gives
+\[
+             \kappa Q|Z_0|=\frac{\kappa|X||Z|}{Q}
+                      \le\frac{hV_0}{Q}\le V_0 .
+\]
+By \cref{lem:repair}, completing the spectrum to \(2T_0\) costs at
+most \(14|\DD|V_0\) coordinates. The common distance power is
+\(2T_0|\DD|^2|Z_0|\). After padding,
+\begin{equation}\label{eq:lowcount}
+ n=(6M+14)|\DD|V_0,\qquad
+ m=\kappa|\DD|^2|Z_0|=\kappa|X||\DD||Z|
+       \ge\frac{h|\DD|V_0}{8}.
+\end{equation}
+At equality in \cref{eq:lowerK}, the binary logarithm of this
+dimension is \(O_p(h)\). Indeed \(\bits Z=2\bits E=O_p(\sqrt h)\),
+\(\bits W=O_p(h)\) by \cref{eq:packing},
+\(\bits R_0\le14\bits\DD\), and
+\(d^2=(\log_2 h+\bits Z)^2=O_p(h)\).
+Increasing \(\log_2 K\) by one multiplies \(n\) by four.
+Thus \cref{lem:count}, with \(C=8(6M+14)\), proves
+\cref{thm:log} for \(1\le p<2\) over the reals after rescaling
+to unit distance.
+
+\subsection{Rational coordinates at the endpoint}
+
+\begin{proposition}\label{prop:rational}
+Every finite equilateral set in \(\ell_1^n\) has a unit-equilateral
+realization in \(\Q^n\) of the same cardinality.
+\end{proposition}
+\begin{proof}
+Write the points as \(x_i\) with common distance \(D>0\).
+Let \(V\subseteq\R\) be the rational linear span of their coordinates
+and \(D\). Choose a basis over \(\Q\). Sending its elements to
+sufficiently close rational numbers gives a rational linear map
+\(\phi\colon V\to\Q\) strictly positive on \(D\) and all the nonzero
+numbers \(|x_{i\nu}-x_{j\nu}|\). Indeed these are only finitely many
+strict linear inequalities on the images of the basis and they hold
+at the original real values. Consequently
+\[
+ |\phi(x_{i\nu})-\phi(x_{j\nu})|
+        =\phi(|x_{i\nu}-x_{j\nu}|).
+\]
+After summation the distance is \(\phi(D)>0\) for every distinct
+pair. Divide all the coordinates by this rational number.
+\end{proof}
+
+In particular, a set of the maximum size \(e_1(n)\) can be
+realized over the rationals. The argument preserves every finite
+cardinality that occurs over the reals.
+
+
+\section{A fixed core for the higher exponents}\label{sec:core}
+
+From here through \cref{sec:highcount}, fix an integer \(k\) and
+a real number \(p\) with
+\[
+       k\ge1,\qquad 4k<p<4k+2,\qquad r=2k,\qquad m=\lfloor p\rfloor .
+\]
+We start afresh with the letters denoting size parameters. In this
+range \(Q_p\) takes both signs on measures of mass zero. For example
+the equal mixture of \(D_1,D_{-1}\) has energy \(2-2^{p-1}<0\).
+So the estimate for two branches in \cref{prop:chart} is no longer
+available. The change of sign also creates an opportunity. We can
+make the total contribution of a class of exceptional frequencies
+\emph{negative}, then exploit this after averaging over a fixed
+finite field.
+
+Here is the plan. We first build a fixed scalar table whose normalized
+row is the same positive-energy measure \(\tau\) at a fraction
+at least \(15/16\) of the frequencies. This measure has enough vanishing moments that its widely
+separated dilates can be adjusted to be exactly orthogonal.
+Additional coordinates will select the individual adjustments and
+control the exceptional frequencies. When a test fails and the local
+word is nonzero, at most one stage will survive in that block.
+Both the stage and the magnitude of its coefficient
+will be common to a class of field multipliers. This lets us use
+a negative bound on the sum over the class. At the zero word several
+stages can survive, so we bound their combined energy separately.
+
+\subsection{A product with vanishing moments}
+
+For positive \(x,y\) define
+\[
+ T_r(x,y)=\sum_{j=0}^r(-1)^j\binom pj x^{p-j}y^j,\qquad
+ K_r(x,y)=T_r(x,y)+T_r(y,x)-|x-y|^p .
+\]
+We will need two facts,
+\begin{equation}\label{eq:kernel-high}
+ |K_r(x,y)|\le C_p (xy)^{p/2},\qquad
+ K_r(1,1)=2(-1)^r\binom{p-1}r>6 .
+\end{equation}
+For the first, take \(x\ge y\) and put \(z=y/x\). After division
+by \(x^p\), the difference of \(T_r(x,y)\) and the distance power
+is \(O_p(z^{r+1})\) by Taylor's theorem for \((1-z)^p\) on
+\([0,1]\). The remaining powers are \(z^{p-j}\), \(j\le r\).
+Both \(r+1\) and \(p-r\) exceed \(p/2\). For the second fact use
+Pascal's identity in the alternating sum. Since \(r\) is even and
+\(p>2r\), we have \(\binom{p-1}r>\binom{2r-1}r\ge3\).
+
+Let
+\[
+ \mathcal V=\{\min(j,p-j):j=0,1,\ldots,m\}\setminus\{0\}.
+\]
+This is a set of distinct real exponents in \((0,p/2)\). Equality
+with \(p/2\) would require \(p\) to be an even integer. Also
+\(1\in\mathcal V\). Choose a power of two \(B>16|\mathcal V|+2048\).
+For another power of two \(J\ge2\), to be fixed sufficiently large,
+give each \(v\in\mathcal V\) the three choices in this table.
+\begin{equation}\label{eq:three}
+ \begin{array}{c|ccc}
+   \text{location} & 1 &(2/J)^{1/v} &(1/(J-1))^{1/v}\\
+   \text{coefficient} & 1 &-J & J-1
+ \end{array}
+\end{equation}
+The total mass and the \(v\)-moment vanish. Form a signed measure
+\(\Lambda\) by taking one choice in every factor and multiplying
+their locations and their coefficients. Sum over all such choices.
+If \(M_t=\int x^t\,\dd\Lambda(x)\), factorization gives
+\begin{equation}\label{eq:paired}
+                 M_j M_{p-j}=0\qquad(j=0,1,\ldots,m).
+\end{equation}
+For \(j=0\) this uses zero mass. When \(p=4k+1\), we have
+\(\mathcal V=\{1,\ldots,2k\}\). The two end terms \(j=0,p\)
+vanish by \(M_0=0\), and each interior pair has one exponent in
+this set.
+
+Put \(t_v=J(2/J)^{p/(2v)}\) and
+\(H=\prod_{v\in\mathcal V}(1+2t_v+(Bt_v)^2)\).
+Since \(v<p/2\), each \(t_v\) tends to zero with \(J\), so \(H\to1\).
+The sum of the absolute coefficients times the \(p/2\)-powers of the
+locations, counting repetitions separately, is at most
+\(\prod_v(1+2t_v)\le H\). By \cref{eq:paired} the two Taylor
+polynomials contribute zero to the double sum against \(\Lambda\).
+In the sum of \(K_r\), the choice of the first entry in every
+factor gives \(K_r(1,1)\) when paired with itself. By
+\cref{eq:kernel-high} all remaining terms together give
+\[
+ \left|Q_p(\Lambda,\Lambda)-K_r(1,1)\right|\le C_p(H^2-1).
+\]
+Fix \(J\) so large that \(H\le11/10\) and
+\(Q_p(\Lambda,\Lambda)>6\). Both \(B\) and \(J\) are independent
+of the eventual number of stages.
+
+
+\subsection{Realization on a product of planes}\label{sec:planes}
+
+Take a field \(L\) of order \(BJ\) and a set \(S\subset L\)
+of \(J\) slopes containing 0 and 1. Use one plane \(L^2\) per
+factor \(v\in\mathcal V\), with the frequency \(f_v=(f_{v,1},f_{v,2})\)
+paired with \((x,y)\) by \(\Tr(f_{v,1}x+f_{v,2}y)\).
+At the origin put the first location in \cref{eq:three}.
+At points \((x,ax)\) with \(x\ne0,\ a\in S\) put the second
+location, and elsewhere the third. Multiply the values across
+the factors to form one positive table \(P\).
+
+Denote the product frequency space by \(Y\), its size by \(N\),
+and fix a binary linear identification with a field of order \(N\).
+We use its multiplication only later. For any scalar table \(V\)
+on \(Y^*\) abbreviate \(\mu_V(\gamma)\) from \cref{eq:row} by
+\(\wa V(\gamma)\), and set
+\(g_V(\gamma)=Q_p(\wa V(\gamma),\wa V(\gamma))\).
+In these local computations we include the actual row at zero.
+We will call it the \emph{histogram}, since it is the mean of the
+anchored point masses at the entries of the table.
+
+Say that a core frequency is \emph{regular} if
+\[
+ f_{v,1}+a f_{v,2}\ne0\qquad(v\in\mathcal V,\ a\in S).
+\]
+Write \(\good\) for the regular set and
+\(\irr=Y\setminus(\good\cup\{0\})\) for the nonzero irregular set.
+The union bound gives \(|\good|\ge(1-|\mathcal V|/B)N\ge15N/16\).
+Also \(0\notin\good\) and \(N\ge2048\).
+At a regular frequency the character sums over the three parts of
+each plane are \(1,-J,J-1\). Indeed the sum on each punctured
+marked line is \(-1\) and the total is zero.
+These are the coefficients in \cref{eq:three}. Multiplying over
+the planes gives \(\Lambda\) before normalization. The anchor
+contributes nothing because the frequency is nonzero. In particular
+\begin{equation}\label{eq:regular}
+ \wa P(\gamma)=\tau:=N^{-1}\Lambda\quad(\gamma\in\good),
+ \qquad E:=Q_p(\tau,\tau)>6/N^2 .
+\end{equation}
+For later use, fix distinct \(A,A'\in\irr\) with \(A+A'\in\good\).
+To obtain them take any \(f\in\good\) and set
+\[
+ A_v=(0,f_{v,1}+f_{v,2}),\qquad
+ A'_v=(f_{v,1},-f_{v,1}).
+\]
+The slopes 0 and 1 show that these are nonzero irregular vectors
+whose sum is \(f\).
+
+\subsection{Negative energy at exceptional frequencies}
+
+In each plane both small entries have absolute value at most
+\((2/J)^{1/v}\). Consequently
+\[
+ \sum_{z\in Y^*}|P(z)|^p
+     \le\prod_v\bigl(1+(BJ)^2(2/J)^{p/v}\bigr)\le H\le11/10.
+\]
+Expanding the squares and summing the frequency character gives
+the Parseval identity
+\begin{equation}\label{eq:parseval}
+ \sum_{\gamma\in Y}g_P(\gamma)=\frac2N\sum_z|P(z)|^p
+                                  \le\frac{11}{30}NE .
+\end{equation}
+For \(x,y\ge0\) the expression in \cref{eq:anchor} is nonnegative
+and at most \(x^p+y^p\). Applying these two bounds to the mean row
+gives \(0\le g_P(0)\le(11/30)NE\). We have derived the latter
+bound separately because the other summands of \cref{eq:parseval}
+can be negative.
+
+For \(a>0\) set
+\[
+ e_a=(D_a+D_{-a})/2,\qquad o_a=(D_a-D_{-a})/2 .
+\]
+A two-point computation gives
+\begin{equation}\label{eq:signenergy}
+ Q_p(o_a,o_a)=2^{p-1}a^p,\qquad
+ Q_p(e_a,e_a)=-\kappa_p Q_p(o_a,o_a),\qquad
+ \kappa_p=1-2^{2-p}>3/4 .
+\end{equation}
+Use a second table \(U(z)=a\chi_A(z)\), choosing \(a\) so that
+\(g_U(A)=NE/2\). Its only nonzero rows are \(o_a\) at \(A\)
+and \(e_a\) at zero. In particular it vanishes at all regular
+frequencies. From \cref{eq:regular,eq:parseval,eq:signenergy} we get
+\begin{equation}\label{eq:reserve}
+ \begin{aligned}
+ \sum_{\gamma\in\irr}(g_P+g_U)(\gamma)
+    &\le (11/30-15/16+1/2)NE<-20E,\\
+ (g_P+g_U)(0)&\le(11/30-3/8)NE<-8E .
+ \end{aligned}
+\end{equation}
+The two inequalities have different uses. The first is a bound
+on a sum which will arise by multiplying a nonzero frequency by
+all field units. At frequency zero the orbit is a singleton, so
+we need the second bound as well.
+
+\section{Orthogonal dilates and their selectors}\label{sec:selectors}
+
+For an integer \(s\ge0\) we will combine \(h=2^s\) stages, numbered
+\(0,\ldots,h-1\).
+The scale ratio \(R>1\) can be chosen arbitrarily large in the
+next steps. All lower thresholds on it will be independent of
+\(s\). In the last step we will choose \(R^p\) to be a particular
+integer so that character sums supply the required powers.
+
+\subsection{Solving for the dilates}\label{sec:purescale}
+
+Let \(g(t)=Q_p(\tau,\dil_t\tau)\). The paired moment identities
+\cref{eq:paired} give rapid decay of the interaction of two dilates.
+For all \(0<t\le4\),
+\begin{equation}\label{eq:highdecay}
+                 |g(t)|\le C t^{m+1}.
+\end{equation}
+Indeed all locations in the presentation of \(\Lambda\) are strictly
+positive. For sufficiently small \(t>0\), every ratio \(ty/x\)
+of two such locations is at most \(1/2\). In the expansion of
+\(x^p(1-ty/x)^p\) through degree \(m\), the sum of the coefficient
+of \(t^j\) is a constant times \(M_{p-j}M_j=0\).
+There are finitely many terms and the Taylor remainder is
+\(O(t^{m+1})\). Increase \(C\) on the remaining compact interval.
+For the odd integer \(p=4k+1\) this polynomial is exact near
+zero. Thus \(g(t)=0\) for all sufficiently small positive \(t\),
+and the pure dilates at powers of a sufficiently large ratio are
+already pairwise orthogonal.
+
+For \(p=5\) one can see this cancellation on four sites. Take
+\[
+ \mu=\delta_1-3\delta_2+3\delta_3-\delta_4,\qquad
+ Q_5(\mu,\mu)=2(15-6\cdot2^5+3^5)=132 .
+\]
+Summing against \(\mu\) takes a third finite difference up to sign,
+so the moments of orders \(0,1,2\) vanish. For \(0<t\le1/4\)
+every difference \(x-ty\) on the support is nonnegative. Each
+monomial in \((x-ty)^5\) has degree at most two in \(x\) or in \(y\),
+so its double sum against \(\mu\) vanishes. Thus the dilates
+\(\dil_{4^i}\mu\), \(i\ge0\), are pairwise orthogonal. The row
+\(\tau\) from \cref{sec:core} meets an additional requirement.
+In a single scalar table, at least \(15/16\) of the Walsh rows must
+equal \(\tau\).
+
+For general \(p\) in the interval, the finite sum for \(g\) contains
+only multiples of
+\(|x-ty|^p\), so \(g\) is continuously differentiable. Symmetry gives \(g(t)=t^p g(1/t)\) for \(t>0\). Thus
+\(g'(1)=pE/2>0\).
+
+Fix an integer \(c\ge1\). Write \(l\prec i\) when
+\(0\le l<i\) and \(l\equiv i\pmod c\). For variables \(x_{il}\)
+with \(l\prec i\) or \(l=i\), define
+\begin{equation}\label{eq:highrow}
+ A_l(x)=\dil_{R^l(1+x)}\tau,\qquad
+ \sigma_i=A_i(x_{ii})+\sum_{l\prec i}\bigl(A_l(x_{il})-A_l(0)\bigr).
+\end{equation}
+
+\begin{lemma}\label{lem:highsolve}
+There exist \(a_0\in(0,1/2]\) and \(R_0>1\) depending only on
+the fixed core and \(p\) such that for every \(R\ge R_0\) and all
+\(h,c\) we can choose the variables in \([-a_0,a_0]\) with
+\begin{equation}\label{eq:highGram}
+ Q_p(\sigma_i,\sigma_l)=\ind{i=l} R^{pi}E
+                        \qquad(i\equiv l\pmod c).
+\end{equation}
+We can require \(3/4\le(1+x)^p\le5/4\) throughout this interval.
+\end{lemma}
+\begin{proof}
+By homogeneity the derivative in the next display is
+\((1+y)^{p-1}g'((1+x)/(1+y))\). By continuity and
+\(g'(1)=pE/2\), take \(a_0\) small enough for
+the stated power bounds and for
+\[
+ \partial_x Q_p(\dil_{1+x}\tau-\tau,\dil_{1+y}\tau)
+                   \ge pE/4\qquad(|x|,|y|\le a_0).
+\]
+For \(l\le i\) in the same class, divide
+\(Q_p(\sigma_i,\sigma_l)-\ind{i=l}R^{pl}E\) by \(R^{pl}\).
+The term using scale \(l\) in each row, including the target
+subtraction, is
+\[
+ \begin{cases}
+  ((1+x_{ll})^p-1)E,&i=l,\\
+  Q_p(\dil_{1+x_{il}}\tau-\tau,\dil_{1+x_{ll}}\tau),&i>l .
+ \end{cases}
+\]
+On the two faces of its variable it has the desired signs with
+margin at least
+\[
+ d=\min\{(1-(1-a_0)^p)E,\ ((1+a_0)^p-1)E,\ a_0pE/4\}>0 .
+\]
+For the second line this follows by integrating the derivative
+from zero.
+
+Let \(\rho=R^{p-m-1}\), which tends to zero. By homogeneity and
+\cref{eq:highdecay}, uniformly on the box,
+\[
+ |Q_p(A_b(x),A_f(y))|
+    \le C_0 R^{p\min(b,f)}\rho^{|b-f|}.
+\]
+Indeed factor out the radius at the larger index and apply
+\cref{eq:highdecay} at a ratio at most \(3R^{-|b-f|}\).
+In the expanded pairing the scale \(f\) in the second row satisfies
+\(f\le l\). Accounting for the differences of two terms at a scale
+and dividing by \(R^{pl}\) gives the bound
+\(4C_0\rho^{|b-f|+l-f}\), since \(R^{-p}\le\rho\).
+Except at \((b,f)=(l,l)\), the sum of these powers of \(\rho\)
+is at most \(16\rho\) when \(\rho\le1/2\). For \(f=l\) sum the
+two geometric tails, and for \(f<l\) bound the sum in \(b\) by
+\(1+2\rho/(1-\rho)\), then sum \(\rho^{l-f}\).
+Thus \(64C_0\rho\le d\) suffices for the requisite face signs.
+All equations are continuous. Apply \cref{lem:box} to the full
+family, including the variables \(x_{ii}\) that fix the norms.
+\end{proof}
+
+
+\subsection{Storing the corrections on disjoint sets}\label{sec:slots}
+
+The difference in \cref{eq:highrow} calls for two copies with
+opposite signs. We will implement each sign as a character sum over
+a separate set of physical labels. The bits of the gap \(i-l\)
+supply enough different sets.
+
+Take an integer \(u\ge0\), to be fixed below, and put
+\[
+ V_b=\F^{u+1+b},\quad W_b=V_b\oplus V_b^*,\quad q_b=|W_b|=4^{u+1+b},
+ \qquad Z=\prod_{b=0}^s W_b .
+\]
+We call \(\zeta\in Z\) the selector frequency, and write \(z_b\in W_b^*\)
+for the physical coordinate in slot \(b\). There are \(s+2\) collections
+of tables, called charts, indexed by \(0\le j\le s+1\). In chart zero
+no slot is omitted. Chart \(j>0\) is independent of the physical
+coordinate \(z_{j-1}\), so its rows have support in
+\(S_j=\{\zeta:\zeta_{j-1}=0\}\). Put \(S_0=Z,\ M_j=|S_j|\).
+Call the slots \(b\ge j\) the upper slots of chart \(j\), and let
+\(P_j\) be their number. A word is \emph{ordinary} on this chart if
+it is in \(S_j\) and all its upper slots are nonzero. Every word is
+ordinary on exactly one chart. Its index is one plus the last
+position of a zero, or zero if there is no zero.
+
+On chart \(j\) use \(c_j=2^j\) disjoint copies of the channels, one
+per residue class of stages modulo \(c_j\). Each stage uses its own
+residue copy and is identically zero on all the others. The cost of
+these copies will be controlled by
+\begin{equation}\label{eq:selcost}
+ \begin{aligned}
+ \sum_j c_j M_j
+    &= |Z|\left(1+\sum_{b=0}^s 2^{b+1}/q_b\right)
+       \le(1+4^{-u})|Z|\le2|Z|,\\
+ \sum_j c_j(2 M_j+P_j)&\le6|Z|,\qquad
+ \bits Z\le 2(u+1)(s+1)^2 .
+ \end{aligned}
+\end{equation}
+Indeed \(P_j\le M_j\). For each upper slot take a word nonzero
+only there. These are \(P_j\) distinct elements of \(S_j\). The last estimate
+follows by summing \(2(u+1+b)\).
+
+For any subset \(D\) of the upper slots, use the physical pattern
+where the nonzero coordinates among the non-omitted slots are
+exactly those in \(D\). An omitted slot is free. At a supported
+\(\zeta\) the normalized character sum on this pattern equals
+\(b_D(\zeta)/M_j\), where
+\begin{equation}\label{eq:pattern}
+            b_D(\zeta)=\prod_{b\in D}(q_b\ind{\zeta_b=0}-1).
+\end{equation}
+Outside \(S_j\) the sum over the free omitted coordinate is zero.
+On ordinary words the numerator is
+\((-1)^{|D|}\). Distinct patterns are disjoint.
+
+Apply \cref{lem:highsolve} on chart \(j\) with \(c=c_j\).
+Keep this choice of the \(x_{il}\) fixed for every core frequency
+and every subsequent copy of this chart.
+For \(l\prec i\), the gap \(d=i-l\) is divisible by \(2^j\)
+and is less than \(2^s\). The nonzero bits of \(2d\) are strictly
+above \(j\) and at most \(s\). Take their positions as one pattern
+and insert position \(j\) for a second. Label them \(D_{d,+},D_{d,-}\)
+according to their signs on ordinary words. Both are nonempty.
+Erasing position \(j\) recovers \(2d\), so all these patterns are
+distinct for a fixed stage. For example, in chart \(j=1\) a gap of 6 uses the positions
+\(\{2,3\}\) of \(12\) for the positive pattern, and
+\(\{1,2,3\}\) for the negative one. In general
+\(\sum_{b\in D_{d,\pm}}2^b\le 2d+2^j\le3d\).
+For all supported selectors we have
+\begin{equation}\label{eq:patternsize}
+ |b_{D_{d,\pm}}(\zeta)|\le B_0^d,\qquad B_0=(4^{u+1})^3 ,
+\end{equation}
+since \(q_b\le(4^{u+1})^{2^b}\). If there is no earlier stage
+in the class we use just the empty pattern.
+
+\subsection{The two core channels}
+
+The frequency space of each local table is now \(Y\oplus Z\).
+The following assignments use the physical input on \(Y^*\) for
+the functions \(P,U\), with the pattern selected on \(Z^*\).
+Within its own residue copy, stage \(i\) uses the entries
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Pattern & Primary channel & Reserve channel\\
+\midrule
+\(\varnothing\) & \((1+x_{ii})P\) & \((1+x_{ii})U\)\\
+\(D_{d,+}\), \(d=i-l,\ l\prec i\) & \(R^{-d}(1+x_{il})P\) & \(0\)\\
+\(D_{d,-}\), \(d=i-l,\ l\prec i\) & \(R^{-d}P\) & \(0\)\\
+All others & \(0\)& \(0\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Multiply every entry by \(M_j^{2/p}\). To keep track of this
+normalization let
+\begin{equation}\label{eq:isometry}
+       \mathcal A_b\mu=b^{-1}\dil_{b^{2/p}}\mu\quad(b>0).
+\end{equation}
+This map preserves \(Q_p\) on pairs of measures and commutes with
+all dilations.
+
+At \(\zeta\in S_j\) the primary row is \(\mathcal A_{M_j}\)
+applied to
+\begin{equation}\label{eq:primary}
+ \begin{aligned}
+ &\dil_{1+x_{ii}}\wa P(\gamma)\\
+ &\quad+\sum_{l\prec i}\bigl(
+ b_{D_{d,+}}(\zeta)\dil_{R^{-d}(1+x_{il})}\wa P(\gamma)
+       +b_{D_{d,-}}(\zeta)\dil_{R^{-d}}\wa P(\gamma)\bigr),
+           \qquad d=i-l .
+ \end{aligned}
+\end{equation}
+The reserve row is \(\mathcal A_{M_j}\dil_{1+x_{ii}}\wa U(\gamma)\).
+These identities follow by summing each physical pattern separately,
+which is legitimate because the patterns are disjoint and \(D_0=0\).
+For regular \(\gamma\) and ordinary \(\zeta\) the reserve vanishes.
+Dilating the primary row once by \(R^i\) gives precisely
+\(\mathcal A_{M_j}\sigma_i\) by \cref{eq:highrow}. Different residue
+classes have disjoint channels, so we have orthogonality of all
+stages at these frequencies.
+
+
+\section{Controlling the exceptional rows}\label{sec:aux}
+
+There are three kinds of exceptional words. The core frequency may be
+irregular, the selector may have a zero in an upper slot, or the core
+frequency may be zero. We treat the first by \cref{eq:reserve},
+the second with one auxiliary channel per upper slot, and the third
+by a bound on mixtures of histograms. The estimates have to hold
+before any stage is chosen by the final character sums.
+
+\subsection{Perturbations of the core energies}
+
+For a finite presentation \(\mu=\sum_t c_tD_{x_t}\) with
+\(|x_t|\le L_0\), write \(w_1(\mu)=\sum_t |c_t||x_t|\).
+We use this bound for the chosen presentation before combining
+coincident atoms. For \(|x|,|y|\le L_0\) we have
+\begin{equation}\label{eq:dipole}
+ |Q_p(D_x,D_y)|\le C(L_0)|x||y|,\qquad C(L_0)=4p(2L_0)^{p-2}.
+\end{equation}
+To see this, suppose \(|x|\le|y|\). On \([-2|y|,2|y|]\)
+the derivative of \(|t|^p\) has absolute value at most
+\(2p(2L_0)^{p-2}|y|\). Apply this estimate between \(0,x\) and
+between \(y,y-x\) in \cref{eq:anchor}. In particular, factoring
+out the larger scale, for \(0<a\le b\) we have
+\begin{equation}\label{eq:mixed}
+ |Q_p(\dil_a\mu,\dil_b\nu)|
+   \le C(L_0)w_1(\mu)w_1(\nu)\,a b^{p-1}
+\end{equation}
+when the original two presentations have radii at most \(L_0\).
+
+Now take \(L_0>0\) bounding all entries of \(P,U\) in absolute value.
+Their normalized rows have radius and first weight at most \(L_0\).
+Work inside the isometry \(\mathcal A_{M_j}\) in \cref{eq:primary}.
+Take \(\lambda=B_0/R\le1/2\), \(R\ge2\).
+The leading term has radius and first weight at most \(2L_0\).
+Each term of gap \(d\) has first weight at most \(2L_0\lambda^d\)
+by \cref{eq:patternsize}, and there are two such terms per gap.
+Thus the whole sum after the leading term has first weight at most
+\(8L_0\lambda\). The input to \(\mathcal A_{M_j}\) has radius at most
+\(2L_0\) and first weight at most \(6L_0\). These bounds include the reserve row, which
+has no corrections.
+
+It follows from \cref{eq:dipole} that changing the primary row from
+its leading term to the full expression changes the diagonal by at
+most
+\[
+           \Delta=C(2L_0)(8L_0\lambda)(8L_0).
+\]
+Indeed pair the change with the sum of the full and leading rows.
+For the two core channels together, the energy at a supported word
+is therefore at most
+\begin{equation}\label{eq:combined}
+        (1+x_{ii})^p(g_P+g_U)(\gamma)+\Delta .
+\end{equation}
+Choose \(R\) large enough that \(N\Delta\le E/2\).
+By \cref{eq:reserve} and the power bounds in \cref{lem:highsolve}
+the following three bounds hold at every supported selector and
+every stage.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item At each \(\gamma\in\good\) the combined energy is at most \(2E\).
+\item The sum over \(\gamma\in\irr\) is at most \(-E\).
+\item At \(\gamma=0\) the combined energy is at most \(-E\).
+\end{enumerate}
+In (ii) the leading factor is common to all the summands.
+For two stages in the same chart, the isometry is common to both
+rows and commutes with dilation. Thus by \cref{eq:mixed}, for
+either channel the pairing of the two histograms after dilations
+by \(0<a\le b\) has absolute value
+at most \(C_{\rm core} a b^{p-1}\), where \(C_{\rm core}=C(2L_0)(6L_0)^2\).
+This constant is independent of the number of stages.
+
+\subsection{An auxiliary table for a zero selector slot}
+
+Set \(D=2|\good|E\), and choose \(a_*>0\) so that
+\[
+ Q_p(e_{a_*},e_{a_*})=-D,\qquad
+ Q_p(o_{a_*},o_{a_*})=D/\kappa_p\le2D .
+\]
+This is possible by \cref{eq:signenergy}. For each upper slot \(b\)
+add a channel in the active residue copy. It is zero unless all
+non-omitted selector coordinates other than \(z_b\) vanish.
+Write \(z_b=(\alpha,v)\in V_b^*\oplus V_b\) and
+\(\delta(z_b)=\e(\alpha(v))\). With the same common multiplier
+\(M_j^{2/p}\) as before, put at the remaining labels the scalar
+\begin{equation}\label{eq:aux}
+ M_j^{2/p}(2/q_b)^{2/p}a_*\,\delta(z_b)
+       \frac{\chi_A+\chi_{A'}}2 .
+\end{equation}
+Here the characters act on the physical core label \(y\in Y^*\).
+
+Let \(w_b(\zeta_b)\) be the unnormalized Walsh sum of \(\delta\)
+at \(\zeta_b\). We have \(w_b(\zeta_b)^2=q_b\) by the character
+sum for a pair of dual vectors in \cref{sec:profile}. On the support
+\(\zeta\in S_j\), the normalized row of \cref{eq:aux} is
+\(\mathcal A_{M_j}\mathcal A_{2/q_b}\) applied to
+\begin{equation}\label{eq:auxrow}
+ \begin{cases}
+ \ind{\zeta_b=0}e_{a_*},&\gamma=0,\ A+A',\\
+ \bigl(w_b(\zeta_b)/q_b\bigr)o_{a_*},&\gamma=A,\ A',\\
+ 0,&\text{otherwise}.
+ \end{cases}
+\end{equation}
+For the calculation, momentarily remove the scalar dilation. When
+the two core characters disagree the entry is zero. When they agree
+its anchored measure is \(e_{a_*}+\delta(z_b)\chi_A(y)o_{a_*}\).
+Multiplying by \((1+\chi_{A+A'}(y))/2\) imposes agreement.
+The sums in \(y\) leave just the four indicated core frequencies.
+The sum in the free \(z_b\) gives either
+\(q_b\ind{\zeta_b=0}\) or \(w_b(\zeta_b)\).
+The remaining factor \(q_b/(2M_j)\), together with the scalar
+dilation, gives exactly the two isometries displayed above.
+
+Since \(A+A'\in\good\), on the regular set the channel contributes
+\(-D\) in total if \(\zeta_b=0\) and vanishes otherwise. On the
+irregular set its total contribution is at most \(4D/q_b\).
+At zero core its energy is \(-D\ind{\zeta_b=0}\).
+The histogram pairing after dilations by \(0<a\le b'\)
+is bounded in absolute value by \(C_{\rm aux} a(b')^{p-1}\), where
+\(C_{\rm aux}=C(a_*)a_*^2\), by \cref{eq:mixed}.
+
+The order of the parameter choices matters. The core, \(D,a_*\)
+and the constants \(C_{\rm core},C_{\rm aux}\) are already fixed. Choose the selector
+width \(u\) so that \(4D\,4^{-u}\le E\). This bounds the total cost
+on \(\irr\) of all auxiliary channels of an active copy, since
+\(\sum_b q_b^{-1}\le4^{-u}\). Now increase the lower threshold on
+\(R\) so that all requirements so far hold and
+\begin{equation}\label{eq:histconstants}
+                   8 C_{\rm core}/R\le E,\qquad 4 C_{\rm aux}/R\le D .
+\end{equation}
+None of these choices depends on \(s\). From now on all statements
+apply to any \(R\) above that threshold.
+
+\subsection{Mixtures of histograms}\label{sec:histograms}
+
+For a fixed chart write \(u_i(\gamma,\zeta)\) for the tuple of all
+normalized rows at stage \(i\), over all its channels and residue
+copies, \emph{before} dilation by \(R^i\). Let
+\(d_i(\gamma,\zeta)=Q_p(u_i(\gamma,\zeta),u_i(\gamma,\zeta))\).
+We have proved
+\begin{align}
+ Q_p(\dil_{R^i}u_i,\dil_{R^l}u_l)
+   &=\ind{i=l}R^{pi}E
+    &&(\gamma\in\good,\ \zeta\text{ ordinary}),\label{eq:rowgood}\\
+ \sum_{\gamma\in\irr}d_i(\gamma,\zeta)&\le0
+    &&(\zeta\in S_j),\label{eq:rowbad}\\
+ \sum_{\gamma\in\good}d_i(\gamma,\zeta)&\le0
+    &&(\zeta\in S_j\text{ not ordinary}),\label{eq:rowfail}\\
+ d_i(0,\zeta)&\le0 &&(\zeta\in S_j).\label{eq:rowzero}
+\end{align}
+For \cref{eq:rowfail} at least one upper slot vanishes, and its
+contribution \(-D\) cancels the bound \(2|\good|E\) for the core
+channels. For \cref{eq:rowgood} all auxiliary rows vanish, so
+\cref{lem:highsolve} applies exactly as before. All rows vanish
+outside \(S_j\). Moreover at a regular core frequency a nonzero
+auxiliary row of slot \(b\) requires \(\zeta_b=0\).
+
+One more estimate is needed because several stages can remain
+together at the zero local word \((\gamma,\zeta)=(0,0)\).
+In the full frequency space, the other coordinates can still be
+nonzero. Put \(\Pi_i=u_i(0,0)\).
+\begin{lemma}\label{lem:hist}
+If each \(y_i\) is zero or has absolute value \(R^{-pi}\), then
+\[
+ Q_p\left(\sum_i y_i\dil_{R^i}\Pi_i,\,
+           \sum_i y_i\dil_{R^i}\Pi_i\right)\le0 .
+\]
+\end{lemma}
+\begin{proof}
+There are \(P_j\) upper slots. Put
+\(B_j=E+P_jD,\ C_j=2C_{\rm core}+P_j C_{\rm aux}\).
+By the preceding bounds,
+\[
+ Q_p(\Pi_i,\Pi_i)\le-B_j,\quad
+ |Q_p(\dil_a\Pi_i,\dil_b\Pi_l)|\le C_j a b^{p-1}
+          \quad(0<a\le b),\qquad 4C_j/R\le B_j .
+\]
+Different residues use disjoint channels, so there is no factor
+\(c_j\) in the mixed estimate. A diagonal term is at most
+\(-B_j|y_i|\). For \(l>i\), the corresponding mixed term has
+absolute value at most \(C_j |y_i| R^{-(l-i)}\).
+Counting both orders, their sum for fixed \(i\) is bounded by
+\(2 C_j|y_i|/(R-1)\le4C_j |y_i|/R\). The diagonal absorbs this by
+\cref{eq:histconstants}.
+\end{proof}
+
+
+\section{Isolating a single stage}\label{sec:gates}
+
+It remains to combine the local tables for the \(h\) stages.
+At a regular core and an ordinary selector we want a sum over all
+stages with the marker signs of \cref{sec:results}. When a test fails
+at a nonzero local word, at most one stage will survive in the block.
+At the zero word several stages can survive. The histogram bound in
+\cref{lem:hist} will control their sum.
+
+\subsection{The frequency variables and the tests}
+
+Fix an integer \(n_*>0\), independently of \(s\), large enough that
+\[
+            P_*=N^{2n_*},\qquad R=P_*^{1/p}
+\]
+satisfy all the preceding requirements. For every chart \(j\)
+and every multiplier \(c\in Y^\times\) take a separate block of
+channels. Use \(V=Y\oplus Z\) with words \(\mu=(\beta,\zeta)\).
+In the block with multiplier \(c\) the local table is evaluated in
+frequency at
+\[
+                  c\cdot\mu=(c\beta,\zeta).
+\]
+The tests and the digit sums below use the original word \(\mu\).
+It is important to distinguish the two.
+
+Let \(M=\F^s\) and choose a bijection
+\(\iota\colon\{0,\ldots,h-1\}\to M\). The markers will be the
+\(g\in M^*\). Using fresh field symbols, choose binary fields \(B,L\) with linear
+identifications
+\[
+                   B=M\oplus V,\qquad L=B\oplus M^* .
+\]
+No subfield relation between them is required. Write
+\(a_i=(\iota(i),0)\in B,\ b(\mu)=(0,\mu)\in B\), and form the
+elements of \(L\) given by
+\[
+ I(\mu)=(b(\mu),0),\qquad J_i(\mu)=(a_i b(\mu),0),\qquad
+ \bar g=(0,g).
+\]
+The product in \(J_i\) is computed in \(B\). For \(\mu\ne0\)
+the values \(J_i(\mu)\) are pairwise distinct, and an equality
+\(J_i(\mu)+\bar g=J_l(\mu')+\bar g'\) always implies \(g=g'\).
+
+Use the disjoint index set \(\test=Y\sqcup\{0,\ldots,s\}\).
+For \(a\in Y\) and a selector slot \(b\), respectively, define the
+binary linear maps on \(V\)
+\begin{equation}\label{eq:tests}
+ \begin{aligned}
+ T_a(\mu)&=
+ \begin{cases}
+   (\beta,0),&ca\in\good,\\
+   (\beta^2+a\beta,0),&ca\notin\good ,
+ \end{cases}
+ &
+ T_b(\mu)&=
+ \begin{cases}
+   (0,\operatorname{pr}_b\zeta),& b\ge j,\\
+   (\beta,0),& b<j .
+ \end{cases}
+ \end{aligned}
+\end{equation}
+Here \(\operatorname{pr}_b\) keeps slot \(b\) and zeros all others.
+Put \(\theta_d(\mu)=I(T_d(\mu))\) for \(d\in\test\). A test
+fails when \(\theta_d(\mu)=0\). Since the kernel of
+\(\beta\mapsto\beta^2+a\beta\) is \(\{0,a\}\), the core test
+at \(a\) fails precisely when
+\[
+            \beta=0\quad\text{or}\quad
+                (\beta=a\text{ and }c\beta\notin\good).
+\]
+In particular, for fixed \((j,\mu)\) the entire set of failed tests
+depends on \(c\) only through whether \(c\beta\) belongs to
+\(\good\). For \(\zeta\in S_j\) all tests pass exactly when
+\(c\beta\in\good\) and \(\zeta\) is ordinary. Outside \(S_j\)
+the local rows are already zero.
+
+\subsection{The scalar table giving the tests}
+
+For a binary field \(F\) put \(\e_F(a)=\e(\Tr_F a)\). The elementary sum we need is
+\begin{equation}\label{eq:gate}
+ G_F(t,A,B)=\sum_{u,v\in F}\e_F(tuv+Au+Bv)
+   =
+ \begin{cases}
+ |F|\e_F((A/t)B),&t\ne0,\\
+ |F|^2\ind{A=B=0},&t=0 .
+ \end{cases}
+\end{equation}
+Summation over \(u\) imposes \(tv=A\). At nonzero \(t\) the
+magnitude is fixed. At \(t=0\) both linear coefficients must vanish
+for the sum to survive.
+
+Use digit pairs indexed by
+\(\mathcal B=\{0,\ldots,h-1\}\times\{1,\ldots,n_*\}\) and put
+\[
+        X=M^*\oplus (Y^2)^{\mathcal B}\oplus(L^2)^{\test}.
+\]
+Write a frequency as \(x=(\eta,\xi,\omega)\), where
+\(\omega_d=(\alpha_d,\delta_d)\). The full frequency space is
+\(X\oplus V\). On each digit or test plane over a field \(F\) use the pairing
+\(\Tr_F(x_1u_1+x_2u_2)\).
+A physical label for \(X\) consists of \(\iota(i)\in M\), digit
+pairs \(u\), and test pairs \(v\). The first component specifies
+one stage \(i\). Set the scalar to zero unless all digit pairs
+whose first index is less than \(i\) are zero. Every other digit
+pair is free. This restriction has density \(P_*^{-i}\).
+
+For a fixed chart the same local tables are used for every
+multiplier. Fix one channel with stage tables \(H_i\colon V^*\to\R\).
+For fixed \(i,u,v\) the formula
+\begin{equation}\label{eq:offset}
+ \begin{aligned}
+ \mathcal L_{i,u,v}(\mu)
+  ={}&\sum_{a\in\mathcal B}\Tr_Y(\beta u_{a1}u_{a2})\\
+    &+\sum_{d\in\test}\Tr_L\bigl(\theta_d(\mu)v_{d1}v_{d2}
+                       +I(\mu)v_{d1}+J_i(\mu)v_{d2}\bigr)
+ \end{aligned}
+\end{equation}
+defines a binary functional on \(V\). At each permitted physical
+label, for every \(z'\in V^*\), put the scalar \(R^i H_i(z')\)
+at the last address
+\begin{equation}\label{eq:microaddr}
+              z=z'\circ(\mu\mapsto c\cdot\mu)+\mathcal L_{i,u,v}.
+\end{equation}
+This is an affine bijection of \(V^*\), since \(c\ne0\). In
+particular we have prescribed a single scalar at each physical
+label. The letter \(\mu\) in \cref{eq:offset,eq:microaddr} is
+the argument of a functional, and is not a parameter of the table.
+
+\subsection{Expansion and normalization}
+
+Suppressing the chart and multiplier indices, define
+\begin{equation}\label{eq:weights}
+ \begin{aligned}
+ D_i(\xi,\beta)&=
+     \prod_{\substack{a=(l,b)\in\mathcal B\\l\ge i}}
+            G_Y(\beta,\xi_{a1},\xi_{a2}),\\
+ F_i(\omega,\mu)&=
+      \prod_{d\in\test}
+        G_L(\theta_d(\mu),\,\alpha_d+I(\mu),\,\delta_d+J_i(\mu)),\\
+ w_i(x,\mu)&=|X|^{-1}\e(\eta(\iota(i)))D_i(\xi,\beta)F_i(\omega,\mu).
+ \end{aligned}
+\end{equation}
+In these sums \(D_i\) denotes the digit factor, distinct from the
+anchored point masses \(D_x\). The tuple of normalized rows from
+this block is
+\begin{equation}\label{eq:sumstages}
+                 U_{j,c}(x,\mu)=
+  \sum_i w_i(x,\mu)\,\dil_{R^i}u_i(c\beta,\zeta).
+\end{equation}
+Indeed the character at \(\mu\) of \cref{eq:microaddr} factors
+as \(\e(z'(c\cdot\mu))\e(\mathcal L_{i,u,v}(\mu))\). The sum
+in \(z'\), divided by \(|V|\), produces the local row in each
+channel. Each frozen pair contributes one and the free sums are
+exactly \cref{eq:gate}. This proves \cref{eq:sumstages} with the
+single remaining denominator
+\begin{equation}\label{eq:xsize}
+                       |X|=hP_*^h |L|^{2|\test|}.
+\end{equation}
+The coefficients \(w_i\) are common to every channel of the block,
+including all residue copies.
+
+
+\subsection{What alignment forces}
+
+For marker \(g\in M^*\) let \(y_g(x)\) add \(g\) to \(\eta\)
+and \(\bar g\) to every \(\delta_d\), leaving all other words
+unchanged. This is an affine automorphism of \(X\), the same in
+every block. We describe both the passing and the failing sums.
+
+\begin{lemma}\label{lem:passhigh}
+Suppose \(y_g(x)=y_{g'}(x')\), the core \(c\beta\) is regular and
+\(\zeta\) is ordinary on chart \(j\). Then
+\[
+ Q_p\bigl(U_{j,c}(x,\mu),U_{j,c}(x',\mu)\bigr)
+                      = E |X|^{-1}\ind{g=g'} .
+\]
+\end{lemma}
+\begin{proof}
+Since \(\beta\ne0\), the digit factors agree at the two inputs and
+\(D_i(\xi,\beta)^2=P_*^{h-i}\). All tests pass.
+For fixed \(t\ne0\), a pair of factors in \cref{eq:gate} satisfies
+\[
+ G_L(t,A,\delta+b)\,G_L(t,A,\delta'+b)
+       =|L|^2\e_L((A/t)(\delta+\delta')) .
+\]
+Thus the product \(F_i(\omega,\mu)F_i(\omega',\mu)\)
+is independent of \(i\), even though each factor separately
+involves \(J_i(\mu)\). By \cref{eq:rowgood} the desired pairing is
+\(E\sum_i w_i(x,\mu)w_i(x',\mu)R^{pi}\).
+Since \(D_i^2 R^{pi}=P_*^h\), all stage dependence in this sum
+is in \(\e((\eta+\eta')(\iota(i)))\). It sums to zero for distinct
+markers. If \(g=g'\), then \(x=x'\) and the product of the two test
+factors is \(|L|^{2|\test|}\). The sum of the weights with \(R^{pi}\)
+is then \(hP_*^h |L|^{2|\test|}/|X|^2=|X|^{-1}\).
+\end{proof}
+
+\begin{lemma}[Failed tests]\label{lem:failhigh}
+Fix \(j\) and \(\mu\) with \(\zeta\in S_j\). Divide the multipliers
+into two classes according to whether \(c\beta\in\good\).
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item Suppose a class has a failed test and \(\mu\ne0\).
+For fixed \(x\) there are a stage \(i_*\) and a number \(a\ge0\)
+such that for every multiplier in the class,
+\(w_i(x,\mu)=0\) for \(i\ne i_*\) and \(w_{i_*}(x,\mu)^2=a\).
+\item For the same multiplier, consider two inputs
+\((x,\mu),(x',\mu')\) with \(y_g(x)=y_{g'}(x')\).
+If there is a common failed test and at each input some coefficient
+is nonzero, then \(\mu=\mu'\) and \(g=g'\).
+\item At \(\mu=0\), for any \(c\), the energy of
+\(U_{j,c}(x,0)\) is nonpositive.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+At a failed test \(d\), a nonzero coefficient requires
+\begin{equation}\label{eq:locks}
+                 \alpha_d=I(\mu),\qquad \delta_d=J_i(\mu)
+\end{equation}
+by \cref{eq:gate}. Within a class the set of failed tests is common,
+and at \(\mu\ne0\) the second equality selects at most one stage.
+The squared digit factor is independent of the multiplier. Each
+failed factor is identical across the class, and each passing factor
+has the same square. This proves (i), with an arbitrary stage and
+square zero if nothing survives.
+
+For (ii), the aligned inputs have equal \(\alpha_d\), so the first
+equation gives \(\mu=\mu'\) by injectivity of \(I\). The second gives
+\(J_i(\mu)+\bar g=J_l(\mu')+\bar g'\) for the two surviving stages.
+The last component in \(L=B\oplus M^*\) gives \(g=g'\).
+
+Finally at \(\mu=0\), each \(J_i(0)=0\) and the test product is
+a common \(F_\circ\), possibly zero. Each remaining digit pair contributes
+either zero or \(N^2\), so \(D_i(\xi,0)\) is zero or \(P_*^{h-i}\).
+Put \(y_i=\e(\eta(\iota(i)))D_i(\xi,0)/P_*^h\). Then
+\(w_i=(P_*^h F_\circ/|X|)y_i\) and each \(y_i\) is zero or has
+absolute value \(P_*^{-i}=R^{-pi}\).
+Apply \cref{lem:hist} to prove (iii).
+\end{proof}
+
+The exceptional set needed for counting is particularly simple.
+In \(X\oplus V\) let
+\begin{equation}\label{eq:rare}
+ \mathcal B_{\rm exc}
+    =\{(x,\mu):\alpha_d=I(\mu)\ \text{for some }d\in\test\}.
+\end{equation}
+Outside this set a failed test kills every coefficient of its block.
+For fixed \(\mu,d\) the equation fixes one \(L\)-coordinate, so
+\begin{equation}\label{eq:rare-count}
+ h|\mathcal B_{\rm exc}|\le
+ \frac{h(N+s+1)}{|L|}|X||V|\le(N+1)|X||V|,
+\end{equation}
+using \(|L|\ge h^2\) and \(s+1\le2^s=h\).
+The same set works for all charts and multipliers.
+
+\section{Completing the higher-exponent construction}\label{sec:highcount}
+
+We apply \cref{lem:field} with \(X\) as in \cref{sec:gates},
+with \(V=Y\oplus Z\) in place of its final word space, and with
+the aligned words \(y_g(x)\) just defined. We take \(d=0\) in
+that lemma. Our frequency space is \(F=X\oplus V\) and the maps
+take values in \(\K^2\oplus V\). For each power of two \(K\) with
+\(\log_2 K\ge\bits X+\bits V\), the resulting \(\kappa\) groups
+satisfy
+\begin{equation}\label{eq:hgroups}
+           hK^2/8\le\kappa |X|\le hK^2.
+\end{equation}
+
+\subsection{Mixed pairings and projections}
+
+Use the translated coordinates of \cref{eq:physical} for each
+scalar channel, with the normalization for its projected space as
+in \cref{lem:operations}(iii). First consider a shared nonzero
+image between distinct groups using
+the full output of the field lift. We have identical \(\mu\),
+equal aligned words and different markers. The latter follows by
+recovery of the group given the marker and the last word.
+In a fixed block \((j,c)\), if \(\zeta\notin S_j\) all its rows
+are zero. If all tests pass at a supported selector, the pairing
+vanishes by \cref{lem:passhigh}. Otherwise a common failed test
+precludes two nonzero rows by \cref{lem:failhigh}(ii). Hence the
+full blocks realize \cref{eq:spectrum}.
+
+Now retain both field components and the core coordinate \(\beta\)
+in every channel. For the primary and reserve channels of chart \(j\)
+also retain a linear projection of \(\zeta\) onto \(S_j\) that is
+the identity there. The support property recovers \(\zeta\)
+whenever a row is nonzero. In an auxiliary channel of slot \(b\)
+discard \emph{all} of \(\zeta\). To justify this, take two nonzero
+frequencies with nonzero rows and equal projected images. By
+\cref{eq:sumstages} each such row has a summand with both a nonzero
+coefficient and a nonzero local row. We know the aligned words
+and the core words agree. If \(c\beta\notin\good\), a common
+core test fails, namely the test indexed by \(\beta\). If
+\(c\beta\in\good\), \cref{eq:auxrow,eq:sumstages} force
+\(\zeta_b=\zeta'_b=0\), so the test for this upper slot fails at
+both inputs. In either case \cref{lem:failhigh}(ii) recovers the
+whole word. This verifies the condition in \cref{lem:operations}(iii).
+Within each group even the first field component remains injective.
+
+By \cref{eq:selcost}, for a fixed multiplier the cost is at most
+\[
+ K^2 N\sum_j c_j(2M_j+P_j)\le6 K^2 N|Z|.
+\]
+The factor \(N-1\) for the multipliers is a constant depending
+only on \(p\).
+
+\subsection{Summing the diagonal}
+
+Let \(d(x,\mu)\) be the spectrum obtained by concatenating the
+blocks. We claim
+\begin{equation}\label{eq:hightarget}
+ d(x,\mu)\le T\ind{\beta\ne0},\qquad
+ T=\frac{|\good| E}{|X|}>0,
+ \qquad\text{with equality off }\mathcal B_{\rm exc}.
+\end{equation}
+First suppose \(\beta\ne0\). As \(c\) runs over the field units,
+\(c\beta\) runs once over \(Y\setminus\{0\}\). Fix a chart with
+\(\zeta\in S_j\). If \(\zeta\) is ordinary, the multipliers taking
+\(\beta\) to \(\good\) contribute exactly \(T\) in total by
+\cref{lem:passhigh}. Otherwise those multipliers have a common
+failed test. By \cref{lem:failhigh}(i) their contribution is
+\[
+              a R^{pi_*}\sum_{\gamma\in\good} d_{i_*}(\gamma,\zeta),
+                 \qquad a\ge0 ,
+\]
+where \(a\) is the common square of the coefficients at the single
+stage \(i_*\). The factor \(R^{pi_*}\) accounts for the dilation.
+The sum is nonpositive by \cref{eq:rowfail}. Similarly, the
+multipliers taking \(\beta\) to \(\irr\) contribute a nonnegative
+multiple of a single-stage sum in \cref{eq:rowbad}, again
+nonpositive. Off \(\mathcal B_{\rm exc}\) all these failed
+contributions vanish. Exactly one chart is ordinary, proving
+\cref{eq:hightarget} in this case.
+
+If \(\beta=0,\ \zeta\ne0\), a core test fails and \(\mu\ne0\).
+On each supported chart, stage isolation and \cref{eq:rowzero}
+give a nonpositive contribution. Other charts contribute zero. At \(\mu=0\) use \cref{lem:failhigh}(iii).
+In both cases all contributions vanish outside \(\mathcal B_{\rm exc}\).
+The convention \(d(0,0)=0\) also respects \cref{eq:hightarget}.
+This proves the claim.
+
+\subsection{Repair and interpolation}
+
+The target in \cref{eq:hightarget} omits the proper subspace
+\(F_0=X\oplus\{0\}\oplus Z\). By \cref{lem:repair}(ii) we retain
+\(\kappa |X||Z|\) points after repair, with common distance power
+\(T|X|(N-1)|Z|=|\good|E(N-1)|Z|>0\). By
+\cref{eq:rare-count,eq:hgroups} the repair costs at most
+\[
+  2\kappa|\mathcal B_{\rm exc}|
+            \le 2(N+1)N K^2|Z| .
+\]
+Take \(C_*=6(N-1)N+2(N+1)N\). After padding, the dimension and
+number of points satisfy
+\begin{equation}\label{eq:highcount}
+       n=C_*K^2|Z|,\qquad
+       \kappa|X||Z|\ge \frac{hn}{8C_*}.
+\end{equation}
+At the first admissible value of \(K\) we have \(\log_2 n=O_p(h)\).
+Indeed \(\bits V=\bits Y+\bits Z=O_p((s+1)^2)\), and
+\[
+ \bits X=s+2hn_*\bits Y+
+         2(N+s+1)(2s+\bits V)=O_p(h)
+\]
+because \((s+1)^3=O(2^s)\). Each further bit of \(K\) quadruples
+the dimension. Thus \cref{lem:count} applies with base two and,
+after normalizing the common distance, proves \cref{thm:log}
+for \(4k<p<4k+2,\ k\ge1\). Together with \cref{sec:lowcount}
+this completes the lower-bound construction.
+
+
+\appendix
+\section{The matching upper bounds}\label{sec:upper}
+
+We give proofs of the upper bounds of Alon and Pudl\'ak~\cite{AP}
+and Ge, Xu and Zhou~\cite{GXZ} to make the growth classification
+self-contained. We follow the strategy of \cite{GXZ} of imposing
+moment constraints and approximating the coordinate contributions.
+The version below uses finite signed measures, a fixed interpolation
+formula and a trace estimate. No external upper bound is assumed in
+the formal proof.
+
+\begin{theorem}\label{thm:upper}
+Let \(1\le p<\infty\) be real and let \(k\ge0\) and \(n\ge1\)
+be integers. Then
+\[
+ \begin{aligned}
+ e_p(n)&\le(2k+1)n+1 &&\text{if }4k+2\le p\le4k+4,\\
+ e_p(n)&\le C_p n\log(2n) &&\text{if }4k<p<4k+2 .
+ \end{aligned}
+\]
+Here \(C_p>0\) depends only on \(p\).
+\end{theorem}
+
+\subsection{Why the sign changes every two powers}
+
+For a nonnegative integer \(d\), let \(\mathcal N_d\) be the subspace
+of finitely supported signed measures annihilating the monomials
+\(1,x,\ldots,x^d\). By \cref{eq:negative}, \(Q_p\) is nonnegative
+on \(\mathcal N_0\) when \(0<p<2\). At \(p=2\) expansion of the
+square gives, for \(\mu\in\mathcal N_0\),
+\[
+                  Q_2(\mu,\mu)=2\left(\int x\,\dd\mu(x)\right)^2.
+\]
+In particular this vanishes on \(\mathcal N_1\).
+
+\begin{lemma}[Sign reversal]\label{lem:reverse}
+Let \(p>0\) and \(\epsilon\in\{-1,1\}\). If
+\(\epsilon Q_p\) is nonnegative on \(\mathcal N_d\), then
+\(-\epsilon Q_{p+2}\) is nonnegative on \(\mathcal N_{d+1}\).
+\end{lemma}
+\begin{proof}
+Write \(\mu=\sum_i c_i\delta_{x_i}\in\mathcal N_{d+1}\) and put
+\(\rho_t=\sum_i c_i x_i\delta_{tx_i}\) for \(0\le t\le1\).
+The moment of order \(l\) of \(\rho_t\) is \(t^l\) times that of
+order \(l+1\) of \(\mu\), so \(\rho_t\in\mathcal N_d\).
+
+To apply the sign hypothesis only to finite sums, integrate the
+nonnegative expression
+\(\epsilon Q_p(\sum_{i=1}^b\rho_{t_i},\sum_{i=1}^b\rho_{t_i})\)
+over the unit \(b\)-cube. The result is
+\[
+ 0\le b\epsilon\int_0^1 Q_p(\rho_t,\rho_t)\,\dd t
+       + b(b-1)\epsilon\int_0^1\!\int_0^1
+                            Q_p(\rho_s,\rho_t)\,\dd t\,\dd s .
+\]
+The integrands are continuous. Divide by \(b^2\) and let \(b\to\infty\)
+to see that the signed double integral is nonnegative.
+
+On the other hand,
+\[
+ \partial_s\partial_t|sx-ty|^{p+2}
+             =-(p+2)(p+1)xy|sx-ty|^p .
+\]
+This holds also at \(sx=ty\) since \(p>0\).
+Integrating the mixed derivative over the unit square gives the
+four-corner difference
+\(|x-y|^{p+2}-|x|^{p+2}-|y|^{p+2}\).
+Sum with coefficients \(c_i c_j\) at \(x=x_i,y=x_j\).
+The terms involving only \(x\) or only \(y\)
+cancel by zero total mass, leaving
+\[
+ (p+2)(p+1)\int_0^1\!\int_0^1 Q_p(\rho_s,\rho_t)\,\dd t\,\dd s
+             =-Q_{p+2}(\mu,\mu).
+\]
+This proves the reversal.
+\end{proof}
+
+Starting with \(0<p\le2\) on \(\mathcal N_0\) and applying the
+lemma once gives the nonpositive sign for \(2<p\le4\) on
+\(\mathcal N_1\). The direct formula for \(Q_2\) includes the
+left endpoint. Applying the lemma in pairs now gives
+\begin{equation}\label{eq:signs}
+ \begin{aligned}
+ Q_p(\mu,\mu)&\ge0 &&(4k<p\le4k+2,\quad\mu\in\mathcal N_{2k}),\\
+ Q_p(\mu,\mu)&\le0 &&(4k+2\le p\le4k+4,\quad\mu\in\mathcal N_{2k+1}).
+ \end{aligned}
+\end{equation}
+
+\subsection{The identity for equilateral sets}
+
+Let \(x_1,\ldots,x_m\) be unit-equilateral points in \(\ell_p^n\).
+For any real coefficients \(v_i\), set
+\(\mu_j(v)=\sum_i v_i\delta_{x_{ij}}\). Then
+\begin{equation}\label{eq:identity}
+ \sum_{j=1}^n Q_p(\mu_j(v),\mu_j(v))
+      =-\sum_{i\ne l}v_i v_l
+      =\sum_i v_i^2-\left(\sum_i v_i\right)^2 .
+\end{equation}
+This is the only place where the equilateral condition enters the
+linear algebra.
+
+On the closed intervals impose the linear conditions
+\[
+          \sum_i v_i=0,\qquad
+          \sum_i v_i x_{ij}^l=0\quad(1\le j\le n,\ 1\le l\le2k+1).
+\]
+All \(\mu_j(v)\) then belong to \(\mathcal N_{2k+1}\). By
+\cref{eq:signs,eq:identity} we have \(\sum_i v_i^2\le0\), so the
+kernel is zero. The number of equations is \(1+(2k+1)n\), proving
+the first assertion of \cref{thm:upper}.
+
+On the open intervals the sign is reversed, so the same test places
+no restriction on the dimension. We instead seek a form which still
+agrees with \(\sum_i v_i^2\) on a large subspace but has a small
+trace on the whole space.
+
+
+\subsection{Approximating one coordinate}
+
+Fix \(4k<p<4k+2,\ p\ge1\), and put \(d=2k\).
+For \(\epsilon>0\) we first find finitely many real nodes,
+depending on \(p,d,\epsilon\), at which to approximate each point
+mass \(\delta_x\) for \(|x|\le1\). The approximation should
+match all moments through degree \(d\), with arbitrarily small
+residual energy. The following local construction avoids any
+uniformity issue about interpolation coefficients.
+
+Let \(L_0,\ldots,L_d\) be the Lagrange polynomials for the nodes
+\(0,\ldots,d\). For each \(a\in[-1,1]\), set
+\begin{equation}\label{eq:lagrange}
+  \nu_{a,x}=\delta_a+
+             \sum_{j=0}^d(L_j(x)-L_j(a))\delta_j .
+\end{equation}
+On every polynomial of degree at most \(d\), this measure integrates
+to the value at \(x\), by interpolation. The residual
+\(\delta_x-\nu_{a,x}\) is therefore in \(\mathcal N_d\).
+It vanishes at \(x=a\), and its energy is a continuous function of
+\(x\), being a finite sum of products of continuous functions.
+A neighborhood of \(a\) has residual energy at most \(\epsilon\).
+By compactness finitely many such \(a\)'s suffice. The union of these
+centers and the original nodes is one finite list for all \(x\).
+
+A uniform error of \(\epsilon\) per coordinate would cost
+\(n\epsilon\) in total. After translating one vertex to zero we
+will have \(\sum_j|x_j|^p\le1\). We can therefore afford errors
+proportional to \(|x_j|^p\), with an extra \(1/n\) to stop the
+subdivision near zero. One copy of the list at each dyadic scale
+will suffice.
+
+\begin{lemma}\label{lem:mesh}
+For each \(\epsilon>0\) and \(n\ge1\) there is a list \(y_1,\ldots,y_b\) of
+\(b\le C_{p,\epsilon}\log(2n)\) nodes such that for every
+\(|x|\le1\) there exist weights \(w_l(x)\) with
+\[
+ r_x=\delta_x-\sum_{l=1}^b w_l(x)\delta_{y_l}\in\mathcal N_d,\qquad
+ Q_p(r_x,r_x)\le\epsilon\left(2^p|x|^p+1/n\right).
+\]
+\end{lemma}
+\begin{proof}
+Use copies of the finite list scaled by \(2^{-j}\) for
+\(j=0,\ldots,\lfloor\log_2 n\rfloor+1\). For a given \(x\)
+take the largest eligible \(j\) with \(2^j|x|\le1\). Apply the
+preceding construction at \(2^jx\) and dilate back by \(2^{-j}\).
+Moment cancellation is preserved and the energy is at most
+\(\epsilon 2^{-jp}\). If \(j\) is the last index then
+\(2^{-jp}\le1/n\) since \(p\ge1\). Otherwise maximality gives
+\(2^{-j}<2|x|\). The list has the desired size.
+\end{proof}
+
+\subsection{A trace bound for the remaining dimensions}
+
+\begin{proof}[Completion of the proof of \cref{thm:upper}]
+Translate one point to zero. Each point then has
+\(\sum_j|x_{ij}|^p\le1\), so in particular its coordinates belong
+to \([-1,1]\). Apply \cref{lem:mesh} with
+\(\epsilon=1/(2(2^p+1))\). Fix one choice of the weights and
+residual for each scalar value occurring among the coordinates.
+Form the bilinear form on \(\R^m\)
+\[
+ B(v,u)=\sum_{j=1}^n
+     Q_p\left(\sum_i v_i r_{x_{ij}},\sum_i u_i r_{x_{ij}}\right).
+\]
+Each sum \(\sum_i v_i r_{x_{ij}}\) belongs to \(\mathcal N_d\).
+Thus \(B\) is positive semidefinite by \cref{eq:signs}.
+For every coordinate unit vector \(e_i\),
+\[
+ B(e_i,e_i)\le
+  \epsilon\sum_{j=1}^n (2^p|x_{ij}|^p+1/n)\le1/2.
+\]
+Consider the linear map to \(\R^{1+nb}\) given by
+\[
+             L(v)=\left(\sum_i v_i,\
+               \left(\sum_i v_i w_l(x_{ij})\right)_{j,l}\right).
+\]
+For \(v\in\ker L\) the approximating measures cancel at every
+coordinate. Hence \(B(v,v)=\sum_i v_i^2\) by \cref{eq:identity}.
+
+Complete an orthonormal basis of \(\ker L\) to an orthonormal
+basis of \(\R^m\). The diagonal sum of \(B\) in this basis equals
+its trace in the standard basis. The first \(\dim\ker L\) terms
+are one and the others are nonnegative. We obtain
+\[
+          \dim\ker L\le\operatorname{tr} B\le m/2,\qquad
+          m\le2\operatorname{rank} L\le2(1+nb).
+\]
+The second assertion follows from the size of the list in
+\cref{lem:mesh}. The argument bounds every finite subset of an
+equilateral set, hence also the set itself. In particular the possible
+finite cardinalities have a maximum. This justifies the use of
+\(e_p(n)\) throughout.
+\end{proof}
+
+
+\clearpage
+\section{Formal statements and their proofs in Lean}\label{sec:lean}
+
+The accompanying Lean project proves the lower and upper bounds with
+\href{https://lean-lang.org/}{Lean} and
+\href{https://github.com/leanprover-community/mathlib4/tree/v4.37.0}{mathlib},
+both at version 4.37.0. The shortest way to compare the formal
+statements with the paper is to read \texttt{Equilateral/Paper.lean}.
+The statements in that file use only types and operations from Lean
+and mathlib. All theorem names below are in the namespace
+\texttt{Equilateral}.
+
+\begin{description}[font=\normalfont\ttfamily,leftmargin=1.3em,style=nextline]
+\item[construct\_coordinates]
+For each real \(p\) and natural \(k\) satisfying the hypotheses
+of \cref{thm:log}, the conclusion supplies \(c>0\) and a threshold.
+In every dimension beyond it there is a finite \emph{set} of
+functions from \(\{0,\ldots,n-1\}\) to \(\R\) with the stated
+cardinality bound and unit distance power.
+\item[construct\_rational\_coordinates]
+At \(p=1\) the entries, differences, absolute values and sums in
+the distance equation all lie in \(\Q\).
+\item[growth\_law]
+A single function of the exponent and dimension satisfies the
+maximum property and all the bounds in \cref{cor:growth}. The
+underlying metric is the one on mathlib's \texttt{PiLp}.
+The maximum is attained by a unit-equilateral set. Every competing
+subset with any positive common distance is proved finite and
+bounded by this maximum.
+\end{description}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l l@{}}
+\toprule
+\textbf{Argument} & \textbf{Location} & \textbf{Lean declaration}\\
+\midrule
+Orders of growth & \ref{cor:growth} & \texttt{logarithmic\_theta}, \texttt{linear\_theta}\\
+Shared frequencies & \ref{lem:distance} & \texttt{walsh\_distance}\\
+Filling a spectrum & \ref{lem:repair} & \texttt{HasSpectrum.complete}\\
+Omitting a subspace & \ref{lem:repair} & \texttt{HasSpectrum.complete\_omitting}\\
+Character example & \S\ref{sec:example} & \texttt{CharacterTables.example\_configuration}\\
+Simultaneous zeros & \ref{lem:box} & \texttt{miranda\_rect}\\
+Field lift & \ref{lem:field} & \texttt{FieldLift.ordinary}, \texttt{FieldLift.conditional}\\
+Interpolation in dimension & \ref{lem:count} & \texttt{GeometricFamily.lowerBound}\\
+Subquadratic rows & \ref{prop:profile} & \texttt{Lower.scalar\_profiles}\\
+Local tables & \ref{prop:chart} & \texttt{Lower.profile\_chart}\\
+Subquadratic count & \S\ref{sec:lowcount} & \texttt{Lower.ScalarFamily.logLowerBound}\\
+Rational realization & \ref{prop:rational} & \texttt{HasConfig.rational}\\
+Higher-exponent rows & \S\S\ref{sec:core}--\ref{sec:aux} & \texttt{Higher.available}\\
+Pure dilates & \S\ref{sec:purescale} & \texttt{Higher.odd\_dilates}, \texttt{Higher.four\_site\_example}\\
+Stage isolation & \S\ref{sec:gates} & \texttt{Higher.isolation\_available}\\
+Higher-exponent count & \S\ref{sec:highcount} & \texttt{Higher.Available.logLowerBound}\\
+Upper bounds & \ref{thm:upper} & \texttt{Upper.linear}, \texttt{Upper.logarithmic\_all}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+The simultaneous zero argument uses a formal proof of Brouwer's
+theorem from \cite{Harfe}. The constructions are existence proofs.
+In particular the choice of a zero of a continuous map does not yield
+a program for computing the coordinates. The project checks the axiom
+dependencies of every local and vendored declaration. Only propositional
+extensionality, classical choice and quotient soundness are permitted.
+
+For links from each numbered result to its Lean proof, see
+\texttt{docs/proof-guide.md}. At the project root, \texttt{make~verify}
+builds the library, audits its assumptions and replays the proofs with
+Lean, Nanoda and Lean4Lean.
+
+\clearpage
+\section{Index of notation}\label{sec:index}
+
+The space \(Z\) indexes tags below two and selectors above four.
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l r@{}}
+\toprule
+\textbf{Both constructions} & \textbf{Meaning} & \textbf{Location}\\
+\midrule
+\(D_x,\ \dil_a,\ Q_p\) & Anchored point mass, dilation and distance form & \S\ref{sec:distance}\\
+\(F,\ F^*,\ \mu_P(f)\) & Frequencies, labels and the Walsh row of a table & \eqref{eq:row}\\
+\(J_a,\ d(f)\) & Injection for group \(a\) and the spectral diagonal & \eqref{eq:distance}\\
+\(h,\ \kappa,\ K\) & Numbers of markers and groups, and lifting field size & \cref{lem:field}\\
+\(y_g(x),\ t_g(z)\) & Aligned word and the word recovered conditionally & \S\ref{sec:aligned}\\
+\(n,\ h\) & Dimension and stage count after padding & \eqref{eq:lowcount}, \eqref{eq:highcount}\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{The range \(\boldsymbol{1\le p<2}\)}}\\
+\addlinespace[.2em]
+\(Z,\ \beta,\ \rd_0,\ \rd_1\) & Tag space, tag, signed sum and lookup & \eqref{eq:reads}\\
+\(S_i,\ Z_c,\ v_{i,c}\) & Stage mask, channel mask and resulting row & \eqref{eq:profile}\\
+\(j(i,k),\ r_j,\ q_j\) & Highest differing digit and the two field sizes & \eqref{eq:levels}\\
+\(n_i,\ H_i,\ a_i\) & Stage exponent, gain and radius & \eqref{eq:gains}\\
+\(C_j\beta,\ L_j\beta\) & Padded prefix and history through the last failure & \S\ref{sec:history}\\
+\(M_i^j,\ K_j,\ V(a,x)\) & Partial row, moment correction and contact & \eqref{eq:resetrow}, \eqref{eq:contact}\\
+\(m_{ik},\ S_{ik},\ D^*_{ik}\) & Pairings from the main channel and both repairs & \S\ref{sec:diagonal}\\
+\(W,\ \DD,\ \lambda=(a,s)\) & Field, quadratic extension and frequency in \(W^2\) & \cref{prop:chart}\\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{The range \(\boldsymbol{4k<p<4k+2}\), \(\boldsymbol{k\ge1}\)}}\\
+\addlinespace[.2em]
+\(Y,\ N,\ \good,\ \irr\) & Core field, its size, regular and nonzero irregular sets & \S\ref{sec:planes}\\
+\(\tau,\ E,\ R,\ \sigma_i\) & Regular row, its energy, scale ratio and adjusted row & \eqref{eq:regular}, \eqref{eq:highrow}\\
+\(Z,\ \zeta,\ S_j,\ M_j\) & Selector space, selector, chart support and its size & \S\ref{sec:slots}\\
+\(u_i,\ d_i\) & Local row and its energy before dilation & \S\ref{sec:histograms}\\
+\(\mu=(\beta,\zeta),\ T_d\) & Local word before multiplication and test map & \eqref{eq:tests}\\
+\(w_i,\ U_{j,c}\) & Stage coefficient and row of block \((j,c)\) & \eqref{eq:sumstages}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\pdfbookmark[1]{References}{bibliography}
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{.35em}
+
+\bibitem{AP}
+N.~Alon and P.~Pudl\'ak.
+\href{https://doi.org/10.1007/s00039-003-0418-7}{Equilateral sets in \(\ell_p^n\)}.
+\emph{Geom. Funct. Anal.} \textbf{13} (2003), 467--482.
+
+\bibitem{Chalmers}
+L.~R.~Chalmers.
+Kusner's conjecture on equilateral sets is false.
+Preprint, 2026. \arxiv{2608.14013}.
+
+\bibitem{CZ}
+L.~R.~Chalmers and A.~S.~Ziegler.
+Kusner's conjecture is false for \(p=1\): Equilateral sets beyond every
+linear bound. Preprint, 2026. \arxiv{2612.20038}.
+
+\bibitem{GXZ}
+H.-J.~Ge, Z.~Xu and Y.~Zhou.
+Kusner's conjecture: Exact values and linear bounds.
+Preprint, 2026. \arxiv{2606.03987}.
+
+\bibitem{Harfe}
+harfe.
+\href{https://github.com/harfe/fixed-point-theorems-lean4/tree/93a3eed3364281a9dbf9652bb52356a8db65057c}{\texttt{fixed-point-theorems-lean4}}.
+Lean formalization of fixed-point theorems, revision \texttt{93a3eed}, 2026.
+
+\bibitem{Swanepoel}
+K.~J.~Swanepoel.
+\href{https://doi.org/10.1007/s00013-003-4840-8}{A problem of Kusner on equilateral sets}.
+\emph{Arch. Math. (Basel)} \textbf{83} (2004), 164--170.
+\arxiv{math/0309317}.
+
+\bibitem{Xiong}
+N.~Xiong.
+Kusner's conjecture is false for \(p>4\).
+Preprint, 2026. \arxiv{2609.14794}.
+
+\end{thebibliography}
+\end{document}

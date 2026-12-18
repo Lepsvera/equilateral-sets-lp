@@ -1,0 +1,23 @@
+name = "Equilateral"
+version = "1.0.0"
+allowNonModules = true
+defaultTargets = ["Equilateral"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Equilateral"
+
+[[lean_lib]]
+name = "FixedPointTheorems"
+srcDir = "vendor/fixed-point-theorems"
+globs = ["FixedPointTheorems.+"]
+
+[[lean_exe]]
+name = "equilateral-export"
+root = "ExportAll"
+srcDir = "scripts"
+moreLinkArgs = ["-lLeanExport"]
