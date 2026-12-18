@@ -1,6 +1,9 @@
 # Equilateral sets in finite-dimensional $\ell_p$ spaces
 
-[Read the paper](output/pdf/equilateral.pdf) · [LaTeX source](paper/equilateral.tex) · [Main Lean statements](Equilateral/Paper.lean) · [Proof guide](docs/proof-guide.md) · [All modules](docs/modules.md) · [Verification](docs/verification.md)
+> **[Hexagon preprint 2612.04059v1](https://hexagonmath.org/2612.04059v1)** · [Read PDF](https://hexagonmath.org/pdf/2612.04059v1) · [Download BibTeX](https://hexagonmath.org/api/bibtex/2612.04059v1)<br>
+> Contributed by Saba Lepsveridze · 18 December 2026
+
+[Main Lean statements](Equilateral/Paper.lean) · [Proof guide](docs/proof-guide.md) · [All modules](docs/modules.md) · [Verification](docs/verification.md)
 
 How many points of $\mathbb R^n$ can be at mutual distance one? Write $e_p(n)$ for the maximum in the $\ell_p$ metric. The paper gives constructions and matching upper bounds for every fixed $1\le p\le\infty$. The Lean project proves both sides of the classification.
 
@@ -15,7 +18,9 @@ In each logarithmic range the lower bound holds in **every sufficiently large di
 
 ## Where to start
 
-The [paper](output/pdf/equilateral.pdf) opens with the growth law and a reading guide. Sections 2–3 explain how families of points can share coordinates. The [example in Section 2.3](paper/equilateral.tex#L396) illustrates the distance calculation with one missing frequency.
+The [manuscript in this repository](output/pdf/equilateral.pdf) opens with the growth law and a reading guide. The section links below point to its [LaTeX source](paper/equilateral.tex).
+
+Sections 2–3 explain how families of points can share coordinates. The [example in Section 2.3](paper/equilateral.tex#L396) illustrates the distance calculation with one missing frequency.
 
 From there the two constructions can be read independently.
 
